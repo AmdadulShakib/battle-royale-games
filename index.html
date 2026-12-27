@@ -2,72 +2,113 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0c1a18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c1a18'/%3E%3Cpath d='M9 23v-8l2-4 2 4v8zM14 23V11l2-5 2 5v12zM19 23v-8l2-4 2 4v8z' fill='%23f2b134'/%3E%3C/svg%3E">
 <title>SHESH DOL</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <canvas id="view"></canvas>
-<div id="fx-hurt"></div><div id="fx-storm"></div>
-<div id="scope"><i></i><b></b></div>
+<div id="fx-smoke"></div><div id="fx-hurt"></div><div id="fx-storm"></div>
+<div id="fx-flash"></div>
+<div id="scope"><svg viewBox="-100 -100 200 200"></svg><span id="s-z"></span><div class="bar"><i id="s-air"></i></div></div>
 
 <div id="loading"><h1>শেষ দল</h1><p>Loading Kalchor</p></div>
 
+<div id="ui">
 <main id="lobby" hidden>
   <header>
+    <button id="me" data-tab="profile" title="Profile"><img id="l-face" alt=""><span><b id="l-name"></b><i class="bar"><i id="l-xp"></i></i><small id="l-rank"></small></span><em id="l-lvl"></em></button>
     <div class="brand"><strong>শেষ দল</strong><span>SHESH DOL</span></div>
-    <nav><button data-tab="play" class="on">Play</button><button data-tab="ops">Operators</button><button data-tab="profile">Profile</button><button data-tab="settings">Settings</button></nav>
-    <div class="purse"><span id="l-rank"></span><span id="l-coins"></span></div>
+    <div class="purse"><span id="l-coins"></span></div>
   </header>
+  <nav>
+    <button data-tab="play" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v7M12 16v7M1 12h7M16 12h7"/></svg>Play</button>
+    <button data-tab="ops"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.4"/><path d="M3.5 22c.6-6 4-8.400 8.500-8.400s7.900 2.400 8.500 8.400"/></svg>Operators</button>
+    <button data-tab="arms"><svg viewBox="0 0 24 24"><path d="M1 8h17l1-2h2v2h2v3h-9l-1 3h-3l-1.500 5H4l2-8H1z"/><path d="M11 11v3"/></svg>Armory</button>
+    <button data-tab="profile"><svg viewBox="0 0 24 24"><path d="M7 2h10v8a5 5 0 0 1-10 0zM7 4H3c0 4 1.500 6 4.300 6M17 4h4c0 4-1.500 6-4.300 6M12 15v4M7.500 22h9"/></svg>Profile</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M3 6h11M18 6h3M3 12h3M10 12h11M3 18h9M16 18h5"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg>Settings</button>
+  </nav>
+  <div id="plates"></div>
   <section id="tab-play" class="tab">
-    <div class="who"><h2 id="p-name"></h2><p id="p-skill"></p><p id="p-perks"></p></div>
-    <div class="start"><div class="modes" role="group" aria-label="Mode"><button data-mode="squad">Squad<small>10 teams of 4</small></button><button data-mode="solo">Solo<small>40 on your own</small></button></div><button id="go" class="main">Start match</button><p class="note">Offline match. The other 39 soldiers are bots.</p></div>
+    <div class="who"><h2 id="p-name"></h2><p id="p-skill"></p><p id="p-perks"></p><button id="p-change">Change operator</button></div>
+    <div class="start">
+      <div class="where"><canvas id="l-map" width="320" height="118"></canvas><b>কালচর<small>Kalchor</small></b></div>
+      <div class="modes" role="group" aria-label="Mode"><button data-mode="squad">Squad<small></small></button><button data-mode="solo">Solo<small></small></button></div>
+      <button id="go" class="main">Start</button>
+      <div id="matching"><p><span>Finding soldiers</span><b id="m-time">0:00</b></p><div class="bar"><i id="m-bar"></i></div><p><b id="m-count"></b><button id="m-cancel">Cancel</button></p></div>
+      <p class="note"></p>
+    </div>
   </section>
   <section id="tab-ops" class="tab" hidden><div id="op-list"></div><div id="op-info"></div></section>
+  <section id="tab-arms" class="tab" hidden><div id="arm-list"></div><div id="arm-info"></div></section>
   <section id="tab-profile" class="tab" hidden><div id="profile" class="sheet"></div></section>
   <section id="tab-settings" class="tab" hidden><div class="sheet" id="settings"></div></section>
 </main>
 
-<div id="matching" hidden><h2>Finding soldiers</h2><p id="m-count">1 / 40</p><div class="bar"><i id="m-bar"></i></div><button id="m-cancel">Cancel</button></div>
+<div id="card" hidden><canvas width="720" height="720"></canvas><div><h2>কালচর<span>Kalchor</span></h2><p id="c-mode"></p><div id="c-team"></div><p id="c-tip"></p><div class="bar"><i></i></div></div></div>
 
 <div id="hud" hidden>
   <div id="compass"><canvas width="520" height="40"></canvas></div>
   <div id="clock"></div>
-  <div id="mini"><canvas width="200" height="200"></canvas></div>
+  <div id="mini"><canvas width="200" height="200"></canvas><span id="where"></span></div>
   <div id="tally"><span><b id="h-alive">40</b> alive</span><span><b id="h-kills">0</b> kills</span></div>
   <div id="feed"></div>
   <div id="squad"></div>
   <div id="alert"></div>
+  <div id="count"></div>
+  <div id="place"><b></b><span></span></div>
+  <div id="shout"><b></b><span></span></div>
+  <div id="route" hidden><div><i></i><u></u></div><span id="r-say"></span></div>
+  <div id="alt" hidden><div class="scale"><u></u><i></i></div><p><b id="a-m"></b><small>m</small></p><span id="a-v"></span></div>
   <div id="near"></div>
   <div id="prompt"></div>
   <div id="work"><span></span><div class="bar"><i></i></div></div>
   <div id="vitals">
+    <div id="stance"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2.4"/><path d="M12 7v8M12 9l-4 4M12 9l4 4M12 15l-3 7M12 15l3 7"/></svg><svg viewBox="0 0 24 24"><circle cx="11" cy="8" r="2.4"/><path d="M11 11v5M11 13l6 1M11 16l5 0l0 6M11 16l-4 2l1 4"/></svg><svg viewBox="0 0 24 24"><circle cx="20" cy="15" r="2.4"/><path d="M17 17l-8 2l-8 1M16 17l3 4"/></svg></div>
     <div class="gear" id="h-gear"></div>
     <div class="hp"><i id="h-hp"></i><em id="h-hpn"></em></div><div class="en"><i id="h-en"></i></div>
   </div>
   <div id="quick"></div>
   <div id="guns"></div>
-  <div id="cross"><i></i><i></i><i></i><i></i><u></u><div id="hitm"></div><div id="dirs"></div></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><u></u><div id="hitm"></div><div id="dirs"></div><div id="warn"></div><div id="combo"><b></b><span></span></div></div>
   <div id="tags"></div><div id="nums"></div><div id="toasts"></div>
-  <div id="spec" hidden></div>
+  <div id="ride" hidden><small id="r-name"></small><b><span id="r-kmh">0</span><small>km/h</small></b><div class="bar"><i id="r-hp"></i></div><div id="r-seats"></div></div>
+  <div id="kill"></div><div id="spec" hidden></div><div id="killer" hidden></div>
 </div>
 
-<div id="bag" hidden><div class="col"><h3>On the ground</h3><div id="b-near"></div></div><div class="col"><h3>Backpack <span id="b-cap"></span></h3><div id="b-inv"></div></div><div class="col"><h3>Weapons</h3><div id="b-guns"></div></div></div>
-<div id="bigmap" hidden><canvas width="1000" height="1000"></canvas><p>Click to place a marker. Press M to close.</p></div>
+<div id="bag" hidden><button class="shut" aria-label="Close"></button><div class="col" data-z="drop"><h3>On the ground</h3><div id="b-near"></div></div><div class="col" data-z="bag"><h3>Backpack <span id="b-cap"></span></h3><div class="bar"><i id="b-fill"></i></div><div id="b-inv"></div></div><div class="col" id="b-guns"></div><p>Drag to move or fit. Click to take, use or fit. Right click drops.</p></div>
+<div id="bigmap" hidden><button class="shut" aria-label="Close"></button><canvas width="1000" height="1000"></canvas><p>Click to place a marker. Press M to close.</p></div>
+
+<div id="click" hidden>Click to take control</div>
+<div id="fade"></div>
 
 <div id="pause" hidden><div class="sheet"><h2>Paused</h2><button id="resume" class="main">Resume</button><div id="keys"></div><button id="quit">Leave match</button></div></div>
 <div id="result" hidden></div>
+</div>
 
 <script src="lib/three.bundle.js"></script>
 <script src="lib/assets.data.js"></script>
 <script src="js/config.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/map.js"></script>
 <script src="js/world.js"></script>
+<script src="js/nature.js"></script>
+<script src="js/places.js"></script>
+<script src="js/people.js"></script>
 <script src="js/rig.js"></script>
+<script src="js/guns.js"></script>
 <script src="js/systems.js"></script>
+<script src="js/fight.js"></script>
+<script src="js/vehicles.js"></script>
+<script src="js/drop.js"></script>
+<script src="js/stage.js"></script>
 <script src="js/actor.js"></script>
 <script src="js/brain.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/thumbs.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

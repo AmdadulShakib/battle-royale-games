@@ -1,0 +1,43 @@
+# SHESH DOL: kajer plan
+
+Lokkho: Free Fire er moto khela, controls ar match flow. Nam, logo, character, map ar model shob amader nijer hobe,
+karon Garena r asset copy kora jay na.
+
+Niyom: ek bar e ek step. Protita step shesh e game khule khela jabe, tarpor porer step.
+
+| # | Step | Ki ki thakbe | Obostha |
+|---|------|--------------|---------|
+| 1 | Boro map + killer view | 1.3 km island, 18 ta jayga, pahar, nodi, bridge, paka rasta, 1 theke 5 tola bari (shiri diye chad porjonto), watch tower, zipline. Morar por killer er view, tarpor match dekha | **Shesh** |
+| 2 | Gari, bike, ghora | Jeep, car, CNG, motorbike, ghora. Chalano, squad niye otha, seat theke guli, dhakka damage, agun ar bisforon, bot o chalay | **Shesh** |
+| 3 | Match flow | Notun lobby (squad ke dekha jay, soldier ghorano jay, nijer nam), matchmaking, Shuru Char (gun, target, gari, zipline try kora), biman, skydive + dive, parachute, landing, nijer "শেষ দল!" jitar screen | **Shesh** |
+| 4 | Movement | Dour, bosha, shoya (Z), slide (Shift + C), dour-lafa, deyal/janala/bakso topkano (Space), auto run (T), Alt e charpash dekha, dhal e speed kome-bare, notun animation ar ek pose theke arek pose e norom bodol, bot o shob use kore | **Shesh** |
+| 5 | Gun | 25 ta gun + dao (asol gun er moto damage/range/recoil/speed, bolt, pump, burst, single), notun design, haat diye reload, red dot/2x/4x/8x scope, 12 ta attachment, 3 ta gun er jayga, drag kore gun ar attachment bodol, Armory tab, chup-chap silencer guli, gun er chobi shoho kill feed | **Shesh** |
+| 6 | Fight | Rong kora tin er wall (3 bhaj, 3 dhap e bhange, Q dhore rakhle dure bosano jay), grenade/smoke/flash (G dhore rakhle rasta dekha jay), damage number ar mot damage, headshot, helmet/vest bhanga, kill banner ar kill chain, genda phool er kill effect, loot box er dhakna khole, F dhore rakhle shob tule ney, bot o shob babohar kore ar bari theke siri diye name | **Shesh** |
+| 7 | Character + graphics | 8 jon er alada chehara ar body, protita r 3 ta dress (coin diye kena jay), notun vest/helmet, asol megh ar nil akash, tir e halka pani ar fena, pani te dheu er ring, sobuj ghash, ujjol alo, pakhir jhak | **Shesh** |
+| 8 | Mobile + speed | Joystick, 2 ta fire button, shob kaj er button, aim help, nije nije guli (settings e), button size, full screen. 3 dhap graphics nije nije kome. Pakhir dak, buker dhukpuk, guli lagar shobdo, phone speaker er tuning | **Shesh** |
+
+## Kothay ki ache
+
+- `js/config.js`: gun, zone, speed er shob number
+- `js/guns.js`: shob gun ar attachment er 3D model ar chobi (number gulo `js/config.js` er `GUNS` ar `ATTACH` e)
+- `js/map.js`: jayga gulor nam/position, rasta, nodi, jomir uchu-nichu
+- `js/places.js`: bari, tower, hangar ar protita jayga r design, ar bot er jonno bari theke ber howar rasta (`route`)
+- `js/world.js`: collision, terrain, gach
+- `js/nature.js`: akash, megh, shurjo, pani, pakhi, rong er tone
+- `js/people.js`: 8 jon er chehara, body, dress (`LOOKS`), vest ar helmet
+- `js/thumbs.js`: phone er joystick, button, aim help
+- `js/vehicles.js`: gari, CNG, bike, ghora r model, chalano, seat, dhakka, bisforon (speed ar HP `js/config.js` er `VEHICLES` e)
+- `js/fight.js`: tin wall, grenade, smoke, flash, guli r dag, bisforon
+- `js/drop.js`: Shuru Char (spawn island), biman, parachute, megh ar dhoa
+- `js/stage.js`: lobby ar jitar screen er 3D drishyo, atoshbaji, confetti
+- `js/actor.js`: player ar bot er niyom (dour, slide, shoya, topkano), `js/rig.js`: animation ar pose, `js/brain.js`: bot er buddhi
+- `js/game.js`: match flow, control, camera, `js/ui.js`: lobby ar HUD
+
+## Phone e kivabe khelben
+
+1. PC te XAMPP er Apache chalu korun. Phone ar PC ek i WiFi te thakbe.
+2. PC r IP ber korun (Command Prompt e `ipconfig`, "IPv4 Address").
+3. Phone er Chrome e khulun: `http://PC-ER-IP/New%20folder/battle-royale-games/`
+4. Phone ta ghuriye dhorun, START e tap korle full screen hobe.
+
+Phone e atke gele: Settings > Graphics > Low.
