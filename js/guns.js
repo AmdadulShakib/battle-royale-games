@@ -4,8 +4,8 @@
 
 // finishes: colour, metalness, roughness
 const FIN = {
-  K: ['#2d3236', .72, .4], D: ['#17191b', .06, .58], S: ['#a3a9ad', .9, .3], G: ['#5a6267', .5, .45], O: ['#4b5439', .08, .6], T: ['#a18a62', .08, .6], W: ['#85502a', 0, .42], V: ['#56301a', 0, .5],
-  B: ['#c08d3c', .92, .28], R: ['#b5432a', .15, .5], X: ['#0f1011', 0, .95], L: ['#6fa9a4', .4, .05], M: ['#6b5532', .1, .25], Y: ['#d8a032', .2, .5], P: ['#4a3154', .15, .45],
+  K: ['#2e2f2e', .5, .56], D: ['#1b1c1b', .06, .82], S: ['#8b8c89', .72, .46], G: ['#555955', .42, .62], O: ['#4d5238', .06, .86], T: ['#927f5e', .06, .86], W: ['#754a29', 0, .7], V: ['#52331f', 0, .74],
+  B: ['#a27c3c', .7, .44], R: ['#8f3d2a', .12, .7], X: ['#121211', 0, .97], L: ['#5f8a86', .3, .16], M: ['#665334', .08, .5], Y: ['#b48a38', .15, .7], P: ['#453150', .12, .66],
 };
 class GunKit {
   // a = mounts: fore (left hand), muz and my (muzzle z and height), rail [z, y], under [z, y], mag [z, y, width, depth, tilt], butt [z, y, height], port [x, y, z], bolt [x, y, z]
@@ -57,8 +57,8 @@ class GunKit {
   // one geometry: colour, edges worn lighter, undersides darker, and metal/rough per vertex
   fuse(keep) {
     const g = THREE.mergeGeometries(this.P.filter(keep).map(([g, f, bev]) => {
-      g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const [col, me, ro] = FIN[f], c = new THREE.Color(col), N = g.attributes.normal, n = N.count, C = new Float32Array(n * 3), Q = new Float32Array(n * 2);
-      for (let i = 0; i < n; i++) { const x = Math.abs(N.getX(i)), y = N.getY(i), z = Math.abs(N.getZ(i)), edge = bev && x > .3 && x < .95, k = (edge ? 1.7 : 1) * (y < -.6 ? .68 : y > .7 ? 1.08 : 1), up = edge ? .018 : 0; C[i * 3] = c.r * k + up; C[i * 3 + 1] = c.g * k + up; C[i * 3 + 2] = c.b * k + up; Q[i * 2] = me; Q[i * 2 + 1] = edge ? ro * .8 : ro; } g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('mr', new THREE.BufferAttribute(Q, 2)); return g;
+      g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const [col, me, ro] = FIN[f], c = new THREE.Color(col), N = g.attributes.normal, n = N.count, C = new Float32Array(n * 3), Q = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { const x = Math.abs(N.getX(i)), y = N.getY(i), z = Math.abs(N.getZ(i)), edge = bev && x > .3 && x < .95, k = (edge ? 1.3 : 1) * (y < -.6 ? .68 : y > .7 ? 1.08 : 1), up = edge ? .008 : 0; C[i * 3] = c.r * k + up; C[i * 3 + 1] = c.g * k + up; C[i * 3 + 2] = c.b * k + up; Q[i * 3] = me; Q[i * 3 + 1] = edge ? ro * .85 : ro; Q[i * 3 + 2] = edge ? 1 : 0; } g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('mr', new THREE.BufferAttribute(Q, 3)); return g;
     })); g.computeBoundingBox(); return g;
   }
 }
@@ -183,10 +183,10 @@ Object.assign(Models, {
   },
   // metal and roughness come from the vertices, so one material does steel, wood and plastic
   metal() {
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1.5 }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 mr; varying vec2 vMr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMr = mr;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMr;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vMr.y;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vMr.x;'); }; return m;
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1.05 }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 mr; varying vec3 vMr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMr = mr;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMr;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(vMr.y,1.,clamp(wR,0.,1.));').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vMr.x*(1.-clamp(wR,0.,.8));'); }; return Worn.gun(m);
   },
   // The same material for the gun held up to the eye: squeezed to the front of the depth range so that it never cuts into walls
-  near() { const m = this.metal(), f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = gl_Position.z * .02 - gl_Position.w * .98;'); }; return m; },
+  near() { const m = this.metal(), f = m.onBeforeCompile; m.customProgramCacheKey = () => 'near gun'; m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = gl_Position.z * .02 - gl_Position.w * .98;'); }; return m; },
   // Picture on a clear background, seen from the right: [geometry, material] -> data address
   photo(R, geo, mat, w, h, o = {}) {
     if (!this.dark) { const sc = this.dark = new THREE.Scene(), a = new THREE.DirectionalLight(0xfff2df, 3.6), b = new THREE.DirectionalLight(0xbfd8ea, 1.5); a.position.set(3, 4, -2); b.position.set(2, -1, 4); this.pm = new THREE.Mesh(); sc.add(a, b, new THREE.HemisphereLight(0xe8eef0, 0x6a6252, 1.5), this.pm); this.pc = new THREE.OrthographicCamera(-1, 1, 1, -1, .01, 20); this.lut = Uint8Array.from({ length: 256 }, (_, i) => 255 * Math.pow(i / 255, 1 / 2.2)); }

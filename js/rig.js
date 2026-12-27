@@ -7,7 +7,8 @@ const Models = {
     this.gltf = await new Promise((ok, no) => new THREE.GLTFLoader().parse(bin.buffer, '', ok, no));
     this.clips = Object.fromEntries(this.gltf.animations.map(a => [a.name, a]));
     this.gunMat = this.metal();
-    this.itemMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7, metalness: .1 });
+    this.itemMat = Worn.item(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, metalness: .04 }));
+    this.wearMat = Worn.wear(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0, envMapIntensity: .85 }));
     for (const id of [...Object.keys(GUNS), 'dao']) this.guns[id] = this.gun(id);
     this.buildItems(); this.bits();
   },
@@ -48,7 +49,7 @@ class Rig {
     this.model = THREE.SkeletonUtils.clone(Models.gltf.scene); this.inner.add(this.model); const B = this.b = {}; let old = [];
     this.model.traverse(o => { if (o.isMesh) old.push(o); if (/^mixamorig/.test(o.name)) B[o.name.replace(/^mixamorig:?/, '')] = o; });
     // the body from people.js takes the place of the mesh that came with the skeleton
-    const sk = old[0], put = (geo, mat = Folk.mat(opId, look)) => { const m = new THREE.SkinnedMesh(geo, mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; sk.parent.add(m); m.bind(sk.skeleton, sk.bindMatrix); return m; }; this.skin = put(Folk.build(opId)); this.hat = this.skin.geometry.hat ? put(this.skin.geometry.hat) : null; this.body = FOLK[opId].build; this.vest = put(Folk.armour('vest', 1, this.body), Models.itemMat); this.helm = put(Folk.armour('helm', 1), Models.itemMat); this.meshes = [this.skin, this.vest, this.helm]; if (this.hat) this.meshes.push(this.hat); for (const o of old) o.parent.remove(o);
+    const sk = old[0], put = (geo, mat = Folk.mat(opId, look)) => { const m = new THREE.SkinnedMesh(geo, mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; sk.parent.add(m); m.bind(sk.skeleton, sk.bindMatrix); return m; }; this.skin = put(Folk.build(opId)); this.hat = this.skin.geometry.hat ? put(this.skin.geometry.hat) : null; this.body = FOLK[opId].build; this.vest = put(Folk.armour('vest', 1, this.body), Models.wearMat); this.helm = put(Folk.armour('helm', 1), Models.wearMat); this.meshes = [this.skin, this.vest, this.helm]; if (this.hat) this.meshes.push(this.hat); for (const o of old) o.parent.remove(o);
     this.mixer = new THREE.AnimationMixer(this.model); this.act = {}; for (const n of ['Idle', 'Walk', 'Run']) { const a = this.mixer.clipAction(Models.clips[n]); a.play(); a.setEffectiveWeight(n === 'Idle' ? 1 : 0); this.act[n] = a; } this.mixer.update(Math.random() * 3);
     // gear hangs off the bones; bones are in centimetres
     const hang = (bone, geo, mat, p, s = 1, r = [0, 0, 0]) => { const m = new THREE.Mesh(geo, mat); m.position.set(p[0] * 100, p[1] * 100, p[2] * 100); m.scale.setScalar(100 * s); m.rotation.set(...r); m.castShadow = true; bone.add(m); return m; };

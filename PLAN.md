@@ -15,6 +15,7 @@ Niyom: ek bar e ek step. Protita step shesh e game khule khela jabe, tarpor pore
 | 6 | Fight | Rong kora tin er wall (3 bhaj, 3 dhap e bhange, Q dhore rakhle dure bosano jay), grenade/smoke/flash (G dhore rakhle rasta dekha jay), damage number ar mot damage, headshot, helmet/vest bhanga, kill banner ar kill chain, genda phool er kill effect, loot box er dhakna khole, F dhore rakhle shob tule ney, bot o shob babohar kore ar bari theke siri diye name | **Shesh** |
 | 7 | Character + graphics | 8 jon er alada chehara ar body, protita r 3 ta dress (coin diye kena jay), notun vest/helmet, asol megh ar nil akash, tir e halka pani ar fena, pani te dheu er ring, sobuj ghash, ujjol alo, pakhir jhak | **Shesh** |
 | 8 | Mobile + speed | Joystick, 2 ta fire button, shob kaj er button, aim help, nije nije guli (settings e), button size, full screen. 3 dhap graphics nije nije kome. Pakhir dak, buker dhukpuk, guli lagar shobdo, phone speaker er tuning | **Shesh** |
+| 9 | Realistic + purono bhab | Chokchoke bhab kom, rong fika ar gorom (purono chhobir moto). Deyal e brishtir dag, shyaola, khosha plaster er niche iit, purono shutter, pipe, poster. Gari te moricha, dhula, achor, chhade malpotro. Bonduk er kather dag, khoye jawa lohar dhar. Notun gach, narkel gach, ghash. Kapor e bhaj, dhula, vest e webbing. Pata ar ghash er jhilmil kom | **Shesh** |
 
 ## Kothay ki ache
 
@@ -23,6 +24,7 @@ Niyom: ek bar e ek step. Protita step shesh e game khule khela jabe, tarpor pore
 - `js/map.js`: jayga gulor nam/position, rasta, nodi, jomir uchu-nichu
 - `js/places.js`: bari, tower, hangar ar protita jayga r design, ar bot er jonno bari theke ber howar rasta (`route`)
 - `js/world.js`: collision, terrain, gach
+- `js/worn.js`: purono bhab: dag, shyaola, moricha, dhula, achor (kom ba beshi korte `js/world.js` er `old` er number bodlan: peel ar rust joto choto, toto beshi)
 - `js/nature.js`: akash, megh, shurjo, pani, pakhi, rong er tone
 - `js/people.js`: 8 jon er chehara, body, dress (`LOOKS`), vest ar helmet
 - `js/thumbs.js`: phone er joystick, button, aim help

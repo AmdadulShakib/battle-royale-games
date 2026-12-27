@@ -1,12 +1,12 @@
 'use strict';
 // Sky, sunlight, water and birds: everything around the island that is not ground, house or plant.
 
-// Film curve with fuller colours than the stock one: bright grass, blue sky, deep but not grey shade
+// Film curve of an old photograph: colours a little faded, whites that stay cream, shade that never goes quite black
 THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
-  'vec3 CustomToneMapping( vec3 color ) { color*=toneMappingExposure; float l=dot(color,vec3(.2126,.7152,.0722)); color=max(mix(vec3(l),color,1.14),0.); return clamp((color*(2.51*color+.03))/(color*(2.43*color+.59)+.14),0.,1.); }');
+  'vec3 CustomToneMapping( vec3 color ) { color*=toneMappingExposure; float l=dot(color,vec3(.2126,.7152,.0722)); color=max(mix(vec3(l),color,.90),0.); color=clamp((color*(2.51*color+.03))/(color*(2.43*color+.59)+.14),0.,1.); return color*vec3(.925,.875,.775)+vec3(.010,.010,.011); }');
 
 const Nature = {
-  HAZE: [.56, .72, .86], SUN: V3(.62, .60, .42).normalize(),
+  HAZE: [.66, .70, .68], SUN: V3(.62, .60, .42).normalize(),
   // The sky is painted once into a cube picture, so the clouds can be real lumps of vapour lit by the sun
   sky(w, size = 1024) {
     const R = w.renderer, S = w.scene, sun = w.sunDir = this.SUN.clone(), H = this.HAZE, hz = `vec3(${H.map(v => v.toFixed(3))})`;
@@ -18,37 +18,37 @@ const Nature = {
       // heaps between 1 and 2 km up: flat below, billowing above
       float dens(vec3 p,int o){float y=(p.y-1.)/.95; if(y<0.||y>1.)return 0.; float big=n(vec3(p.x*.42+7.,2.,p.z*.42+3.)); float k=fb(vec3(p.x*1.5,p.y*1.9,p.z*1.5)+11.,o); return clamp((k+big*.46-.755-y*y*.34)*smoothstep(0.,.12,y)*6.5,0.,1.);}
       void main(){vec3 v=normalize(d); float y=max(v.y,0.),sd=max(dot(v,s),0.);
-        vec3 c=mix(${hz},vec3(.045,.19,.56),1.-exp(-y*3.4)); c=mix(c,vec3(.03,.13,.43),smoothstep(.35,1.,y)*.6); c+=vec3(1.,.78,.48)*(pow(sd,5.)*.13+pow(sd,48.)*.45); c+=vec3(14.,11.6,8.)*smoothstep(.99945,.9998,sd);
+        vec3 c=mix(${hz},vec3(.13,.25,.42),1.-exp(-y*2.6)); c=mix(c,vec3(.09,.19,.35),smoothstep(.35,1.,y)*.6); c+=vec3(1.,.78,.48)*(pow(sd,5.)*.13+pow(sd,48.)*.22); c+=vec3(7.,5.8,4.)*smoothstep(.99945,.9998,sd);
         // thin high streaks
         vec2 q=v.xz/(y+.16); float ci=fb(vec3(q.x*.7+q.y*.5,q.y*2.6-q.x*.9,1.),5); c=mix(c,vec3(.95,.97,1.),smoothstep(.5,.85,ci)*.42*smoothstep(.08,.35,y));
         if(v.y>.03){ float t0=1./v.y,t1=1.95/v.y; t1=min(t1,t0+5.); float dt=(t1-t0)/30.,T=1.; vec3 L=vec3(0.); float t=t0+dt*h(v*917.);
-          for(int i=0;i<30;i++){ vec3 p=v*t; float e=dens(p,5); if(e>.01){ float sh=0.; for(int j=1;j<4;j++)sh+=dens(p+s*float(j)*.13,3); float lit=exp(-sh*1.25),a=1.-exp(-e*dt*9.); vec3 k=vec3(1.28,1.20,1.06)*lit*(1.+pow(sd,10.)*1.2)+mix(vec3(.40,.50,.64),vec3(.62,.72,.84),clamp((p.y-1.)*1.2,0.,1.))*.62; L+=T*a*k; T*=1.-a; if(T<.02)break; } t+=dt; }
+          for(int i=0;i<30;i++){ vec3 p=v*t; float e=dens(p,5); if(e>.01){ float sh=0.; for(int j=1;j<4;j++)sh+=dens(p+s*float(j)*.13,3); float lit=exp(-sh*1.25),a=1.-exp(-e*dt*9.); vec3 k=vec3(.98,.90,.77)*lit*(1.+pow(sd,10.)*.5)+mix(vec3(.42,.47,.52),vec3(.60,.65,.68),clamp((p.y-1.)*1.2,0.,1.))*.62; L+=T*a*k; T*=1.-a; if(T<.02)break; } t+=dt; }
           float far=smoothstep(.04,.27,v.y); c=mix(c,c*T+L,far); }
         c=mix(${hz},c,smoothstep(0.,.10,v.y)); gl_FragColor=vec4(c,1.);}` });
     const sc = new THREE.Scene(); sc.add(new THREE.Mesh(new THREE.SphereGeometry(10, 40, 24), m)); const tm = R.toneMapping; R.toneMapping = THREE.NoToneMapping;
     const rt = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType }); new THREE.CubeCamera(.1, 50, rt).update(R, sc); S.background = rt.texture;
     const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromCubemap(rt.texture).texture; pm.dispose(); R.toneMapping = tm; S.environmentIntensity = .62; S.fog = new THREE.Fog(new THREE.Color().setRGB(...H), 220, 1900);
-    const L = w.sun = new THREE.DirectionalLight(0xffe3b8, 3.9); L.castShadow = true; const c = L.shadow.camera; c.left = c.bottom = -58; c.right = c.top = 58; c.near = 10; c.far = 320; L.shadow.mapSize.set(2048, 2048); L.shadow.bias = -.0004; L.shadow.normalBias = .05; S.add(L, L.target, new THREE.HemisphereLight(0xb4d4ff, 0x6f7442, .5));
+    const L = w.sun = new THREE.DirectionalLight(0xffdfb4, 3.3); L.castShadow = true; const c = L.shadow.camera; c.left = c.bottom = -58; c.right = c.top = 58; c.near = 10; c.far = 320; L.shadow.mapSize.set(2048, 2048); L.shadow.bias = -.0004; L.shadow.normalBias = .05; S.add(L, L.target, new THREE.HemisphereLight(0xc4d0d8, 0x756c50, .62));
     // warm glare round the sun; trees and houses cover it
     const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,244,214,1)'); r.addColorStop(.12, 'rgba(255,232,180,.55)'); r.addColorStop(.4, 'rgba(255,214,150,.16)'); r.addColorStop(1, 'rgba(255,200,130,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
-    this.glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: .8 })); this.glare.scale.setScalar(560); this.glare.renderOrder = -1; S.add(this.glare);
+    this.glare = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: .34 })); this.glare.scale.setScalar(560); this.glare.renderOrder = -1; S.add(this.glare);
   },
 
   // One big sheet. It knows how deep the bed is, so it is clear at the edge, turquoise in the shallows and dark far out, with foam that runs up the beach
   water(w) {
     const N = HN + 1, dp = new Uint16Array(N * N); for (let i = 0; i < N * N; i++) dp[i] = THREE.DataUtils.toHalfFloat(HGT[i]);
     const T = new THREE.DataTexture(dp, N, N, THREE.RedFormat, THREE.HalfFloatType); T.minFilter = T.magFilter = THREE.LinearFilter; T.needsUpdate = true; const n = w.tex.water_n; n.anisotropy = 8;
-    const m = w.waterMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .1, metalness: 0, transparent: true, envMapIntensity: 1.15 });
+    const m = w.waterMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .24, metalness: 0, transparent: true, envMapIntensity: .8 });
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, { tH: { value: T }, tN: { value: n }, uT: w.time }); s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vW=(modelMatrix*vec4(position,1.)).xyz;');
       s.fragmentShader = 'uniform sampler2D tH,tN; uniform float uT; varying vec3 vW; vec3 wN;\n' + s.fragmentShader.replace('#include <map_fragment>', `
         vec2 P=vW.xz; float far=length(cameraPosition-vW), dep=max(0.,-texture2D(tH,P/${HSIZE.toFixed(1)}+${(.5 + .5 / N).toFixed(5)}).r);
         vec3 a=texture2D(tN,P*.105+vec2(uT*.020,uT*.013)).xyz*2.-1., b=texture2D(tN,P.yx*.041+vec2(-uT*.011,uT*.009)).xyz*2.-1., c0=texture2D(tN,P*.0093+vec2(uT*.0022,-uT*.0016)).xyz*2.-1.;
         vec2 rp=(a.xy*.5+b.xy*.7)*mix(.52,.16,smoothstep(20.,420.,far))+c0.xy*.22; rp*=.35+.65*smoothstep(0.,1.6,dep); wN=normalize(vec3(rp.x,1.,rp.y));
-        float dk=1.-exp(-dep*.62); vec3 col=mix(vec3(.06,.27,.25),vec3(.006,.085,.135),dk); col=mix(col,vec3(.010,.105,.17),smoothstep(300.,1500.,far)*.6);
+        float dk=1.-exp(-dep*.62); vec3 col=mix(vec3(.105,.20,.155),vec3(.020,.075,.085),dk); col=mix(col,vec3(.026,.088,.108),smoothstep(300.,1500.,far)*.6);
         float ns=a.x*.5+b.y*.6+c0.x*.4, run=dep*4.6+ns*.9+uT*.75, ln=pow(max(0.,sin(run)),9.)*exp(-dep*1.55), edge=(1.-smoothstep(.02,.16+ns*.12,dep))*.7, foam=clamp((ln*.75+edge)*(.62+ns*.7),0.,1.)*smoothstep(260.,60.,far);
         foam=max(foam,smoothstep(.50,.80,a.x*.55+b.y*.55+c0.y*.35)*.22*smoothstep(1.,3.,dep)*smoothstep(200.,40.,far));
-        diffuseColor=vec4(mix(col,vec3(.92,.96,.95),foam),max(mix(.30,.97,1.-exp(-dep*1.05)),foam*.92));`)
+        diffuseColor=vec4(mix(col,vec3(.72,.72,.66),foam),max(mix(.30,.97,1.-exp(-dep*1.05)),foam*.92));`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness+smoothstep(30.,600.,far)*.14,.9,foam);')
         .replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(wN,0.)).xyz);');
     };
