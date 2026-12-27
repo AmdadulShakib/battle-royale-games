@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHESH DOL</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="fx-hurt"></div><div id="fx-storm"></div>
+<div id="scope"><i></i><b></b></div>
+
+<div id="loading"><h1>শেষ দল</h1><p>Loading Kalchor</p></div>
+
+<main id="lobby" hidden>
+  <header>
+    <div class="brand"><strong>শেষ দল</strong><span>SHESH DOL</span></div>
+    <nav><button data-tab="play" class="on">Play</button><button data-tab="ops">Operators</button><button data-tab="profile">Profile</button><button data-tab="settings">Settings</button></nav>
+    <div class="purse"><span id="l-rank"></span><span id="l-coins"></span></div>
+  </header>
+  <section id="tab-play" class="tab">
+    <div class="who"><h2 id="p-name"></h2><p id="p-skill"></p><p id="p-perks"></p></div>
+    <div class="start"><div class="modes" role="group" aria-label="Mode"><button data-mode="squad">Squad<small>10 teams of 4</small></button><button data-mode="solo">Solo<small>40 on your own</small></button></div><button id="go" class="main">Start match</button><p class="note">Offline match. The other 39 soldiers are bots.</p></div>
+  </section>
+  <section id="tab-ops" class="tab" hidden><div id="op-list"></div><div id="op-info"></div></section>
+  <section id="tab-profile" class="tab" hidden><div id="profile" class="sheet"></div></section>
+  <section id="tab-settings" class="tab" hidden><div class="sheet" id="settings"></div></section>
+</main>
+
+<div id="matching" hidden><h2>Finding soldiers</h2><p id="m-count">1 / 40</p><div class="bar"><i id="m-bar"></i></div><button id="m-cancel">Cancel</button></div>
+
+<div id="hud" hidden>
+  <div id="compass"><canvas width="520" height="40"></canvas></div>
+  <div id="clock"></div>
+  <div id="mini"><canvas width="200" height="200"></canvas></div>
+  <div id="tally"><span><b id="h-alive">40</b> alive</span><span><b id="h-kills">0</b> kills</span></div>
+  <div id="feed"></div>
+  <div id="squad"></div>
+  <div id="alert"></div>
+  <div id="near"></div>
+  <div id="prompt"></div>
+  <div id="work"><span></span><div class="bar"><i></i></div></div>
+  <div id="vitals">
+    <div class="gear" id="h-gear"></div>
+    <div class="hp"><i id="h-hp"></i><em id="h-hpn"></em></div><div class="en"><i id="h-en"></i></div>
+  </div>
+  <div id="quick"></div>
+  <div id="guns"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><u></u><div id="hitm"></div><div id="dirs"></div></div>
+  <div id="tags"></div><div id="nums"></div><div id="toasts"></div>
+  <div id="spec" hidden></div>
+</div>
+
+<div id="bag" hidden><div class="col"><h3>On the ground</h3><div id="b-near"></div></div><div class="col"><h3>Backpack <span id="b-cap"></span></h3><div id="b-inv"></div></div><div class="col"><h3>Weapons</h3><div id="b-guns"></div></div></div>
+<div id="bigmap" hidden><canvas width="1000" height="1000"></canvas><p>Click to place a marker. Press M to close.</p></div>
+
+<div id="pause" hidden><div class="sheet"><h2>Paused</h2><button id="resume" class="main">Resume</button><div id="keys"></div><button id="quit">Leave match</button></div></div>
+<div id="result" hidden></div>
+
+<script src="lib/three.bundle.js"></script>
+<script src="lib/assets.data.js"></script>
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/systems.js"></script>
+<script src="js/actor.js"></script>
+<script src="js/brain.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
