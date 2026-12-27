@@ -1,0 +1,46 @@
+SHESH DOL - credits and licences
+
+The game code, map, houses, vehicles, guns, logo and menus were made for this game.
+The parts below were made by other people and are used under the licences named here.
+
+SOLDIERS (lib/people.data.js)
+Everything was changed for this game: fitted to other bodies, simplified, re-coloured, logos removed.
+
+  MakeHuman Community (makehumancommunity.org), CC0
+    base body, faces, skins, eyes, eyebrows, eyelashes, hair (short01, short02, ponytail01, bob01, braid01),
+    male_casualsuit04, male_worksuit01
+
+  Elvaerwyn
+    Male coveralls 1, racing fire suit, hooded sweat jacket, untucked shirt, reverse French braid bun ... CC BY
+    Male flat cap 1 ..................................................................................... CC BY 4.0
+  Elvaerwyn and punkduck
+    EMT uniform jackets and trousers .................................................................... CC BY 4.0
+  punkduck
+    Female tight jeans, running shoes 01 ................................................................ CC BY 3.0
+  Mindfront (Sweden)
+    Male trousers 1, biker boots, tactical vest, patrol cap, helmet KZ45 ................................ CC BY 4.0
+  MRT (toigo) - short gloves ............................................................................ CC0
+  culturalibre - motorcycle helmet ...................................................................... CC0
+  Rehman Polanski - beard, moustache .................................................................... CC0
+
+MOVEMENT (lib/motion.data.js)
+  The data used in this project was obtained from mocap.cs.cmu.edu.
+  The database was created with funding from NSF EIA-0196217.
+
+PHOTOGRAPHS of sky, ground, walls, bark, grass and leaves (lib/assets.data.js)
+  Poly Haven (polyhaven.com), CC0
+
+FONTS (css/fonts.css), SIL Open Font License 1.1 (openfontlicense.org)
+  Teko - Copyright 2023 The Teko Project Authors (github.com/googlefonts/teko)
+  Barlow Semi Condensed - Copyright 2017 The Barlow Project Authors (github.com/jpt/barlow)
+
+3D ENGINE (lib/three.bundle.js)
+  three.js (threejs.org), MIT License, Copyright (c) 2010-2024 three.js authors
+
+LICENCE TEXTS
+  CC0 1.0       https://creativecommons.org/publicdomain/zero/1.0/
+  CC BY 3.0     https://creativecommons.org/licenses/by/3.0/
+  CC BY 4.0     https://creativecommons.org/licenses/by/4.0/
+  MIT           https://opensource.org/license/mit
+
+Gun names are the names of real guns. This game has no connection with their makers, nor with any other battle royale game.

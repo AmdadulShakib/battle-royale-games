@@ -9,6 +9,11 @@ const Worn = {
     for (let i = 0; i < 150; i++) { let x = R() * N, y = R() * N, a = (R() - .5) * 1.1 + (R() > .75 ? 1.57 : 0); const n = 14 + R() * 70, k = 90 + R() * 165, dx = Math.cos(a), dy = Math.sin(a); for (let j = 0; j < n; j++) { const q = (((y | 0) + N) % N * N + ((x | 0) + N) % N) * 4 + 3; d[q] = Math.max(d[q], k * Math.sin((j + 1) / (n + 1) * 3.14)); x += dx; y += dy; } }
     const t = this.t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
   },
+  // The light of the sky for simple (Lambert) materials: two measured colours, from above and from below, in place of a look-up in the sky picture
+  sky: { value: new THREE.Vector3(1.33, 1.43, 1.62) }, low: { value: new THREE.Vector3(1.15, 1.25, 1.33) },
+  soft(s) { s.uniforms.uSky = this.sky; s.uniforms.uLow = this.low; s.fragmentShader = 'uniform vec3 uSky,uLow;\n' + s.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('getAmbientLightIrradiance( ambientLightColor )', 'ambientLightColor+mix(uLow,uSky,.5+.5*inverseTransformDirection(normal,viewMatrix).y)')); },
+  // a surface without any shine: walls, wood, leaves, earth
+  matte(o) { const m = new THREE.MeshLambertMaterial(o); m.onBeforeCompile = s => this.soft(s); m.customProgramCacheKey = () => 'matte'; return m; },
   // Adds `code` to a standard material. It may change dc (colour) and rg (roughness) and knows vWp (place), vWn (direction), up (how far it faces the sky) and q (flat coordinates on the surface)
   on(m, key, code, uni = {}) {
     const before = m.onBeforeCompile; m.customProgramCacheKey = () => 'worn ' + key;
@@ -24,15 +29,22 @@ const Worn = {
     return this.on(m, 'gun', `
       vec4 wa=texture2D(tW,q*2.7), wb=texture2D(tW,q*9.+.2); float lum=dot(dc,vec3(.3,.59,.11)), wood=step(vMr.x,.01)*step(.012,lum), steel=step(.4,vMr.x); vec2 w=vec2(vWp.z,an.y>.6?vWp.x*1.3+.4:vWp.y);
       float gr=texture2D(tW,vec2(w.x*.9,w.y*13.+wa.r*.2)).g, fine=texture2D(tW,vec2(w.x*5.,w.y*95.)).b, sc=max(texture2D(tW,q*3.4+.1).a,texture2D(tW,q.yx*6.1).a*.7);
-      vec3 wd=dc*(.62+.62*smoothstep(.2,.8,gr))*(.80+.36*fine); wd=mix(wd,vec3(dot(wd,vec3(.33)))*vec3(1.25,.98,.72),.28); wd*=1.-.5*smoothstep(.56,.80,wa.r); wd=mix(wd,wd*1.7+.02,max(sc*.6,vMr.z*.6*smoothstep(.45,.65,wb.r)));
-      float nz=wa.r*.45+wb.r*.55, wear=max(vMr.z*smoothstep(.36,.60,nz),.4*smoothstep(.62,.80,nz)), ru=smoothstep(.70,.80,wa.g*.5+wb.g*.5); vec3 st=dc*(.76+.34*wa.r+.16*fine); st=mix(st,vec3(.205,.198,.18),wear*.8); st=mix(st,vec3(.16,.155,.14),sc*smoothstep(.45,.7,wa.g)*.38); st=mix(st,vec3(.095,.052,.028),ru*.6);
-      vec3 pl=dc*(.74+.44*wa.g); pl=mix(pl,vec3(.165,.145,.11),.07+.24*smoothstep(.48,.8,wa.r)); pl=mix(pl,pl*1.4+.02,sc*.3);
+      vec3 wd=dc*(.48+.46*smoothstep(.2,.8,gr))*(.80+.36*fine); wd=mix(wd,vec3(dot(wd,vec3(.33)))*vec3(1.22,.98,.74),.36); wd*=1.-.30*smoothstep(.56,.80,wa.r); wd=mix(wd,wd*1.7+.02,max(sc*.6,vMr.z*.6*smoothstep(.45,.65,wb.r)));
+      float nz=wa.r*.45+wb.r*.55, wear=max(vMr.z*smoothstep(.40,.66,nz)*.85,.16*smoothstep(.66,.85,nz)), ru=smoothstep(.76,.86,wa.g*.35+wb.g*.65); vec3 st=dc*(.88+.10*wa.r+.18*fine); st=mix(st,vec3(.205,.198,.18),wear*.8); st=mix(st,vec3(.16,.155,.14),sc*smoothstep(.45,.7,wa.g)*.30); st=mix(st,vec3(.085,.048,.028),ru*.45);
+      vec3 pl=dc*(.84+.12*wa.g+.14*wb.b); pl=mix(pl,vec3(.165,.145,.11),.04+.07*smoothstep(.48,.8,wa.r)); pl=mix(pl,pl*1.35+.012,max(sc*.3,vMr.z*.5*smoothstep(.45,.65,wb.r)));
       dc=mix(mix(pl,st,steel),wd,wood); rg=mix(.3,max(.12+.4*wa.g,ru*.7)*(1.-wear*.7),steel);`);
   },
-  // People, in the space their body was sewn in (centimetres, z up): cloth with thread, sweat and the dust of the road; fc = face
-  folk(m) { return this.on(m, 'folk', `vec2 c=q*.01; vec4 wa=texture2D(tW,c*1.15+.2), wb=texture2D(tW,c*4.6); float th=texture2D(tW,c*9.).b, fc=step(vMapUv.x,.5)*step(vMapUv.y,.5); vec3 cl=dc*(.44+.46*wa.g+.34*wb.r+.32*th); cl=mix(cl,vec3(.150,.118,.078),.05+.34*smoothstep(.48,.78,wa.r)+.38*(1.-smoothstep(3.,46.,vWp.z))); dc=mix(cl,dc*vec3(.94,.99,1.)*(.80+.18*wb.r+.12*th),fc);`); },
-  // Helmets and vests on people: rows of webbing, scuffs, dust
-  wear(m) { return this.on(m, 'wear', `vec2 c=q*.01; vec4 wa=texture2D(tW,c*1.4+.6), wb=texture2D(tW,c*5.2); float th=texture2D(tW,c*9.).b, sc=texture2D(tW,c*3.1).a, lum=dot(dc,vec3(.3,.59,.11)); dc*=.50+.44*wa.g+.26*wb.r+.34*th; if(vWp.z<150.&&an.z<.7){ float r=fract(vWp.z*.31); dc*=1.-.45*smoothstep(.40,.46,abs(r-.5)); dc*=1.-.30*smoothstep(.42,.48,abs(fract((an.y>an.x?vWp.x:vWp.y)*.22)-.5))*step(.45,abs(r-.5)*2.); } dc=mix(dc,vec3(.150,.118,.078),.06+.30*smoothstep(.5,.78,wa.r)+.12*max(wn.z,0.)); dc=mix(dc,dc*1.6+.03,sc*.4); rg=.5;`); },
+  // People and their gear, in the space their clothes were cut in (z up; c = metres on the surface). Cloth is painted grey and dyed here: sun, sweat, dust of the road. pt = part: 0 skin, 1-5 and 8 cloth, 6 hair, 7 eye
+  folk(m, o) {
+    const pat = o.pat, kit = o.kit, far = o.far, u = { value: o.dye }; m.onBeforeCompile = s => { s.uniforms.uDye = u; s.vertexShader = 'attribute float part; uniform vec3 uDye[9]; varying vec3 vDye; flat varying float vPt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPt=part; vDye=uDye[int(part+.5)];'); s.fragmentShader = 'uniform vec3 uDye[9]; varying vec3 vDye; flat varying float vPt;\n' + s.fragmentShader.replace('#include <bumpmap_pars_fragment>', THREE.ShaderChunk.bumpmap_pars_fragment.replace(/bumpScale \* texture2D/g, '(vPt<.5?.22:vPt>5.5&&vPt<7.5?.4:1.)*bumpScale*texture2D')); if (far) this.soft(s); };
+    return this.on(m, 'folk' + pat + kit + o.unit + (far ? 'far' : ''), `vec2 c=q*${o.unit.toFixed(2)}; vec4 wa=texture2D(tW,c*1.15+.2), wb=${far ? 'wa.grab' : 'texture2D(tW,c*4.6)'}; float th=${far ? '.5' : 'texture2D(tW,c*9.).b'}; vec3 dye=vDye;
+      ${pat === 1 ? 'if(vPt>.5&&vPt<3.5&&vPt!=2.){ vec4 k=texture2D(tW,c*vec2(1.5,2.1)+.37), j=texture2D(tW,c*vec2(1.9,2.7)+.71); vec3 b=mix(vDye,uDyeT,vPt>2.?.55:1.); dye=mix(dye,b,smoothstep(.50,.53,k.r)*.8); dye=mix(dye,vDye*.36,smoothstep(.60,.63,j.r)*.85); dye=mix(dye,vDye*1.5+.12,smoothstep(.62,.65,k.g*.4+j.r*.2+k.r*.4)*.6); }' : ''}
+      ${pat === 2 ? 'if(vPt>.5&&vPt<1.5){ vec2 g=abs(fract(c*vec2(12.,12.))-.5), t=abs(fract(c*vec2(12.,12.)+.27)-.5); dye=mix(dye,uDyeT,(step(g.x,.17)+step(g.y,.17))*.36); dye*=1.-.35*(step(t.x,.035)+step(t.y,.035)); }' : ''}
+      ${pat === 3 ? 'if(vPt>.5&&vPt<1.5){ vec2 g=c*vec2(16.,16.); g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float r=length(f), a=atan(f.y,f.x), s=smoothstep(.03,.0,r-.20-.10*cos(a*4.))*smoothstep(.02,.05,r-.05); dye=mix(dye,uDyeT,s*.62*smoothstep(.2,.42,wa.g)); }' : ''}
+      if(vPt<.5||(vPt>5.5&&vPt<7.5)){ dc*=vPt>6.5?1.15:.90+.16*wb.r; if(vPt<.5) dc=mix(dc,dc*vec3(.60,.50,.42),.42*smoothstep(.52,.80,wa.r)); }
+      else { dc*=dye; float lum=dot(dc,vec3(.3,.59,.11)); dc=mix(dc,vec3(lum)*vec3(1.08,1.,.88),.12); dc*=.60+.36*wa.g+.24*wb.r+.18*th; dc=mix(dc,vec3(.150,.118,.078),.04+.24*smoothstep(.5,.78,wa.r)${o.unit === 1 ? '+.10*max(up,0.)' : `+.36*(1.-smoothstep(3.,40.,vWp.z))${kit ? '+.10*max(wn.z,0.)' : ''}`});
+        ${kit === 2 ? 'float sc=max(texture2D(tW,c*4.1).a,texture2D(tW,c.yx*7.3+.3).a*.7); dc=mix(dc,vec3(.20,.195,.18),sc*smoothstep(.42,.62,wa.g)*.55); dc=mix(dc,vec3(.10,.055,.03),smoothstep(.70,.80,wa.g*.5+wb.g*.5)*.5);' : kit ? 'dc=mix(dc,dc*1.5+.02,texture2D(tW,c*3.1).a*.22);' : ''} rg=.6; }`.replace(/uDyeT/g, 'uDye[2]'));
+  },
   // Small things: faded, scuffed, dusty on top
   item(m) { return this.on(m, 'item', `vec4 wa=texture2D(tW,q*1.9+.3), wb=texture2D(tW,q*6.5); float lum=dot(dc,vec3(.3,.59,.11)), sc=texture2D(tW,q*2.6).a; dc=mix(dc,vec3(lum)*vec3(1.06,1.,.9),.24); dc*=.62+.44*wa.g+.24*wb.r; dc=mix(dc,vec3(.17,.135,.09),.10+.26*smoothstep(.5,.78,wa.r)+.10*max(up,0.)); dc=mix(dc,dc*1.5+.035,sc*.45); rg=.4;`); },
   // The cargo plane: oil and exhaust drawn out by the wind, chipped paint
@@ -42,13 +54,18 @@ const Worn = {
     const dust = 'vec3(.255,.195,.125)*(.65+.7*wb.g)', head = 'vec4 wa=texture2D(tW,q*.33+.13), wb=texture2D(tW,q*1.5); float lum=dot(dc,vec3(.3,.59,.11));';
     return this.on(m, 'ride ' + kind, head + { body: `
       float hi=max(dc.r,max(dc.g,dc.b)), sat=(hi-min(dc.r,min(dc.g,dc.b)))/max(hi,.001), pt=smoothstep(.035,.06,lum)*max(smoothstep(.22,.38,sat),smoothstep(.64,.70,lum)), low=1.-smoothstep(.25,.95,vWp.y);
-      dc=mix(dc,vec3(lum)*vec3(1.12,1.08,1.)+.02,pt*(.16+.46*max(up,0.)*wa.r)); dc*=.72+.5*wa.g;
-      float k=wa.r*.42+wb.r*.58+.09*low+.03*max(up,0.), r0=smoothstep(.55,.66,k)*pt, r1=smoothstep(.665,.70,k)*pt; dc=mix(dc,dc*vec3(.66,.47,.33),r0*.8); dc=mix(dc,mix(vec3(.075,.032,.017),vec3(.25,.105,.045),wb.g),r1*.92);
-      float sc=max(texture2D(tW,q*.8).a,texture2D(tW,q.yx*1.7+.4).a*.8)*smoothstep(.42,.6,wa.g); dc=mix(dc,mix(vec3(.30,.285,.26),vec3(.13,.07,.04),wb.r),sc*.75*pt);
-      float du=clamp((1.-smoothstep(.22,1.05,vWp.y+(wa.g-.5)*.9))*.78+max(up,0.)*(.12+.5*smoothstep(.45,.75,wb.r)),0.,.86); dc=mix(dc,${dust},du); rg=max(du*.9,max(r1,r0*.6));`,
+      vec4 wc=texture2D(tW,q*5.3+.4); float side=1.-abs(up);
+      // sun-bleached paint, a little chalky on top, thin rain lines on the sides
+      dc=mix(dc,vec3(lum)*vec3(1.12,1.08,1.)+.02,pt*(.12+.30*max(up,0.))); dc*=.86+.14*wa.g+.10*wc.b; dc*=1.-.22*side*smoothstep(.52,.80,texture2D(tW,vec2((an.x>an.z?vWp.z:vWp.x)*2.3,vWp.y*.16)).g);
+      // chips: small, with primer round them and rust inside, more of them low down
+      float k=wb.g*.42+wc.r*.40+wc.g*.18+.07*low+(wa.r-.5)*.36, r0=smoothstep(.70,.725,k)*pt, r1=smoothstep(.735,.76,k)*pt, bl=smoothstep(.66,.80,k)*pt; dc=mix(dc,dc*vec3(.78,.62,.50),bl*.55); dc=mix(dc,vec3(.20,.17,.14),r0*.7); dc=mix(dc,mix(vec3(.070,.030,.016),vec3(.22,.092,.040),wc.g),r1*.95);
+      float sc=max(texture2D(tW,q*.9).a,texture2D(tW,q.yx*2.1+.4).a*.8)*smoothstep(.45,.65,wa.g); dc=mix(dc,mix(vec3(.27,.255,.235),vec3(.12,.065,.04),wb.r),sc*.55*pt);
+      // road dust: thick at the sills, thrown up in fine spots, a thin even film on top
+      float du=clamp((1.-smoothstep(.18,.95,vWp.y+(wb.g-.5)*.35))*.72+.30*(1.-smoothstep(.4,1.15,vWp.y))*smoothstep(.52,.62,wc.g)+max(up,0.)*(.14+.16*wc.r),0.,.82); dc=mix(dc,${dust},du); rg=max(du*.9,max(r1,r0*.6));`,
     wheel: `
-      float ro=atan(vWp.y,vWp.z), tr=step(lum,.02)*(1.-smoothstep(.5,.75,abs(wn.x))); dc*=1.-.62*tr*smoothstep(.36,.5,abs(fract(ro*9.55+sign(vWp.x)*.25+abs(vWp.x)*3.)-.5)); dc=mix(dc,mix(vec3(.10,.045,.022),vec3(.24,.11,.05),wb.g),smoothstep(.12,.3,lum)*smoothstep(.5,.66,wb.r)*.85);
-      dc=mix(dc,${dust},clamp(.24+.62*smoothstep(.36,.68,wa.g),0.,.8)); rg=1.;`,
+      vec4 wc=texture2D(tW,q*7.+.4); float ro=atan(vWp.y,vWp.z), rub=step(lum,.02), tr=rub*(1.-smoothstep(.5,.75,abs(wn.x))), gv=smoothstep(.34,.46,abs(fract(ro*9.55+sign(vWp.x)*.25+abs(vWp.x)*3.)-.5)); dc*=1.-.62*tr*gv; dc=mix(dc,mix(vec3(.10,.045,.022),vec3(.24,.11,.05),wb.g),smoothstep(.12,.3,lum)*smoothstep(.54,.66,wb.r*.5+wc.r*.5)*.9);
+      // dry mud sits in the grooves and thins out over the side wall
+      dc=mix(dc,${dust},clamp(.16+.34*tr*gv+.20*tr+.22*smoothstep(.42,.70,wb.g*.5+wc.g*.5)+(1.-rub)*.12,0.,.8)); rg=1.;`,
     hide: `
       float ha=texture2D(tW,vec2(q.x*.9,q.y*5.)).g, m0=texture2D(tW,q*.55).r; dc*=.52+.55*ha+.45*(m0-.3); dc*=1.-.42*smoothstep(1.25,.86,vWp.y)*(1.-smoothstep(.86,.55,vWp.y)*.4); dc*=.82+.3*max(up,0.); dc=mix(dc,${dust},clamp((1.-smoothstep(.1,.75,vWp.y+(wa.g-.5)*.5))*.6+max(up,0.)*.16*wb.r,0.,.7)); rg=1.;` }[kind]);
   },
@@ -59,7 +76,7 @@ const Worn = {
     return this.on(m, name + (lite ? ' lite' : ''), `
       float ht=5.-vWr.x, dn=3.-vWr.y, side=1.-min(1.,abs(up)*1.4), low=1.-smoothstep(0.,1.7,ht); vec4 wa=texture2D(tW,q*.083), wb=texture2D(tW,q*.37+.31); float lum=dot(dc,vec3(.3,.59,.11));
       ${o.fade ? `dc=mix(dc,mix(vec3(lum),vec3(.50,.46,.38),.35),${f(o.fade)}*(.4+1.2*wa.r));` : ''} dc*=.74+.34*wb.r+.18*wa.g;
-      ${o.peel && !lite ? `{ float k=wa.g*.55+wb.r*.45+.07*low+.05*exp(-dn*2.5), L=${f(o.peel)}, a=smoothstep(L,L+.012,k); vec3 un=${o.brick ? `mix(vec3(.30,.275,.24)*(.75+.5*wb.g),texture2D(tB,q*.42).rgb*vec3(.74,.70,.66),smoothstep(L+.035,L+.055,k))` : 'vec3(.23,.19,.15)*(.6+.8*wb.b)'}; dc*=1.-.42*smoothstep(L-.035,L,k); dc=mix(dc,un,a); rg=max(rg,a); }` : ''}
+      ${o.peel && !lite ? `{ float k=wa.g*.55+wb.r*.45+.07*low+.05*exp(-dn*2.5), L=${f(o.peel)}, a=smoothstep(L,L+.012,k); vec3 un=${o.brick ? `mix(vec3(.30,.275,.24)*(.75+.5*wb.g),texture2D(tB,q*.42).rgb*vec3(.33,.42,.48),smoothstep(L+.035,L+.055,k))` : 'vec3(.23,.19,.15)*(.6+.8*wb.b)'}; dc*=1.-.42*smoothstep(L-.035,L,k); dc=mix(dc,un,a); rg=max(rg,a); }` : ''}
       ${o.rust ? `{ float k=wa.r*.4+wb.r*.6+.08*low, L=${f(o.rust)}; dc=mix(dc,dc*vec3(.62,.44,.30),smoothstep(L-.12,L,k)); float a=smoothstep(L,L+.05,k); dc=mix(dc,mix(vec3(.105,.045,.022),vec3(.27,.125,.055),wb.g),a*.9); rg=max(rg,a); }` : ''}
       ${o.streak ? `{ float s=smoothstep(.50,.80,texture2D(tW,vec2(q.x*.46,q.y*.026)).g)*side, e=exp(-dn*1.05); dc=mix(dc,dc*vec3(.27,.245,.20),clamp(s*(e*1.15+.30*wa.r)*${f(o.streak)},0.,.88)); dc*=1.-.30*exp(-dn*6.)*side; }` : ''}
       ${o.base ? `{ float s=(1.-smoothstep(.04,.85,ht-wb.r*.75))*side; dc=mix(dc,vec3(.135,.10,.062)*(.6+.8*wb.g),s*${f(o.base)}); }` : ''}

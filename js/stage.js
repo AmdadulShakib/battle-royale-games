@@ -3,24 +3,28 @@
 class Stage {
   constructor(game) { this.g = game; this.rigs = []; this.x = START.x; this.z = START.z + 13; this.spin = 0; this.t = 0; this.party = new Party(game.scene); }
   get y() { return Col.ground(this.x, this.z, START.y + .6); }
+  // the soldiers in front show an emote; a dance is for everybody
+  play(id, quiet) { const e = EMOTES[id]; this.rigs.forEach((r, i) => { if (!r.veh && (!i || e.beat && !quiet)) r.emo = { id, t: -i * .12, n: 0, quiet }; }); if (e.say && !quiet) Sound.mood(e.say); this.next = this.t + 14; }
   clear() { for (const r of this.rigs) r.rig.dispose(); this.rigs = []; if (this.gun) { this.g.scene.remove(this.gun); this.gun = null; } this.party.stop(); }
   // people: [operator, gun on the back, name]. They stand in a wedge; the fourth waits in the jeep.
   set() {
     const G = this.g, s = Save.d, res = G.phase === 'over' && G.res; this.clear(); this.spin = 0; const y = this.y, GUN = ['baaj', 'dhol', 'machranga', 'jhinuk'], add = (op, i, at, name, o = {}) => { const r = new Rig(op, G.scene, o.look ?? s.look[op] ?? 0); r.setGun({ id: i ? GUN[i] : s.fav, att: i === 2 ? {} : { scope: 'dot' } }, i ? null : { id: 'shokun' }); r.setGear(i ? 1 : 2, 0, 1 + i % 2); this.rigs.push({ rig: r, name, op, at: { x: this.x + at[0], y, z: this.z + at[1], yaw: Math.PI + at[2] }, ...o }); };
     if (!G.rides.list.length) { G.rides.add('jeep', this.x + 4.5, this.z - 2.3, 2.52, 1); G.rides.add('bike', this.x - 3.9, this.z - 2.1, Math.PI + .62, 0); }
-    if (res) { const T = res.team, n = T.length, P = [[0, 0, .1], [-1.25, -.45, .22], [1.25, -.45, -.2], [2.45, -.9, -.3]]; T.forEach((m, i) => add(m.op, i, P[i], m.name, { cheer: res.win ? 1 + i % 3 : 0, look: m.look })); if (res.win) this.party.start(this.x, y, this.z); return; }
+    if (res) { const T = res.team, n = T.length, P = [[0, 0, .1], [-1.25, -.45, .22], [1.25, -.45, -.2], [2.45, -.9, -.3]]; T.forEach((m, i) => add(m.op, i, P[i], m.name, { dance: res.win ? ['desi', 'twist', 'hands', 'swing'][i % 4] : null, look: m.look })); if (res.win) this.party.start(this.x, y, this.z); return; }
     if (G.ui.tab === 'arms') { const g = this.gun = new THREE.Mesh(Models.gun(G.ui.gsel, G.ui.gatt).geo, Models.gunMat), b = g.geometry.boundingBox, l = b.max.z - b.min.z; g.castShadow = true; g.scale.setScalar(Math.min(2.6, 1.46 / l)); g.geometry.computeBoundingSphere(); this.mid = (b.max.z + b.min.z) / 2; g.rotation.order = 'YXZ'; G.scene.add(g); return; }
     const team = G.ui.tab === 'play' && s.mode === 'squad', ops = team ? [s.op, ...OP_IDS.filter(o => o !== s.op).slice(0, 3)] : [G.ui.look], jeep = G.rides.list[0]; ops.forEach((o, i) => add(o, i, [[0, 0, .14], [-1.35, -.8, .4], [1.3, -.75, -.42], [0, 0, 0]][i], i ? OPERATORS[o].name : s.name, i === 3 ? { veh: jeep } : G.ui.tab === 'ops' ? { look: G.ui.dress ?? s.look[o] ?? 0 } : {}));
   }
   update(dt) {
     this.t += dt; const C = this.g.camera.position, g = this.gun; if (g) { const a = -Math.PI / 2 + this.spin + Math.sin(this.t * .5) * .16; g.rotation.set(.0, a, 0); g.position.set(this.x - Math.sin(a) * this.mid * g.scale.x, this.y + 1.3 + Math.sin(this.t * 1.1) * .018, this.z - Math.cos(a) * this.mid * g.scale.x); } for (const v of this.g.rides.list) v.lod(C, 1);
-    this.rigs.forEach((r, i) => { const yaw = r.veh ? r.veh.yaw : r.at.yaw + (i ? 0 : this.spin); r.rig.update(dt, { ...r.at, yaw, pitch: -.32, speed: 0, moveYaw: yaw, state: r.veh ? 'veh' : 'ground', veh: r.veh, seat: 0, grounded: true, cheer: r.cheer }); }); this.party.update(dt);
+    if (this.t > (this.next || (this.next = this.t + 8)) && this.g.phase === 'lobby' && this.rigs.length) { const L = this.rigs.filter(r => !r.veh && !r.emo), r = L.length && pick(L); this.next = this.t + rnd(7, 13); if (r && this.g.ui.tab !== 'emotes') r.emo = { id: pick(['hi', 'clap', 'okay', 'laugh', 'salute', 'heart', 'come', 'right']), t: 0, n: 0, quiet: 1 }; }
+    this.rigs.forEach((r, i) => { if (r.dance && !r.emo && this.t > .8) r.emo = { id: r.dance, t: 0, n: 0, quiet: i > 0 }; const E = r.emo, e = E && EMOTES[E.id]; if (E && (E.t += dt) >= Emote.len(E.id)) r.emo = null; else if (E && e.beat && !E.quiet && !i && E.t < Emote.len(E.id) - .3) while (E.n * Sound.BEAT[e.beat] < E.t + .05) { Sound.groove(e.beat, E.n, null, Math.max(0, E.n * Sound.BEAT[e.beat] - E.t)); E.n++; }
+      const yaw = r.veh ? r.veh.yaw : r.at.yaw + (i ? 0 : this.spin); r.rig.update(dt, { ...r.at, yaw, pitch: -.32, speed: 0, moveYaw: yaw, state: r.veh ? 'veh' : 'ground', veh: r.veh, seat: 0, grounded: true, emote: r.emo && r.emo.t >= 0 ? r.emo : null, pose: r.emo ? null : 'show' }); }); this.party.update(dt);
   }
   // place to hang a name plate above soldier i
   head(i, o) { const r = this.rigs[i]; return r.veh ? o.setFromMatrixPosition(r.rig.b.Head.matrixWorld).add(this.up || (this.up = V3(0, .42, 0))) : o.set(r.at.x, r.at.y + 2.12, r.at.z); }
   cam(dt) {
-    const G = this.g, C = G.camera, x = this.x, y = START.y + .1, z = this.z, tab = G.ui.tab, w = innerWidth / innerHeight, far = Math.max(1, 1.62 / w), win = G.phase === 'over', L = this.t, one = G.phase !== 'matching' && tab !== 'play';
-    const T = win ? [x + Math.sin(L * .25) * .5, y + 1.3, z + 6.8 * far, x, y + .62, z, 41] : one ? tab === 'arms' ? [x - .2, y + 1.5, z + 3.35 * far, x - .2, y + 1.08, z, 38] : tab === 'ops' ? [x + .3, y + 1.45, z + 4.3 * far, x, y + 1.02, z, 38] : [x - .4, y + 1.5, z + 4.6 * far, x - 1.35, y + 1.05, z, 38] : [x + Math.sin(L * .22) * .22, y + 1.62, z + (G.phase === 'matching' ? 5 : 5.6) * far, x + .1, y + 1.02, z, 41];
+    const G = this.g, C = G.camera, x = this.x, y = START.y + .1, z = this.z, tab = G.ui.tab, w = G.W / G.H, far = Math.max(1, 1.62 / w), win = G.phase === 'over', L = this.t, one = G.phase !== 'matching' && tab !== 'play';
+    const T = win ? [x + Math.sin(L * .25) * .5, y + 1.3, z + 6.8 * far, x, y + .62, z, 41] : one ? tab === 'arms' ? [x - .2, y + 1.5, z + 3.35 * far, x - .2, y + 1.08, z, 38] : tab === 'ops' ? [x + .3, y + 1.45, z + 4.0 * far, x, y + .98, z, 38] : [x - .4, y + 1.5, z + 4.6 * far, x - 1.35, y + 1.05, z, 38] : [x + Math.sin(L * .22) * .22, y + 1.62, z + (G.phase === 'matching' ? 4.7 : 5.1) * far, x + .1, y + 1.0, z, 40];
     if (!this.c || G.focusLost) { this.c = T.slice(); G.focusLost = false; } const k = Math.min(1, dt * 4.5); this.c = this.c.map((v, i) => lerp(v, T[i], k)); const c = this.c; C.position.set(c[0], c[1], c[2]); C.up.set(0, 1, 0); C.lookAt(c[3], c[4], c[5]); C.fov = c[6]; C.updateProjectionMatrix(); G.zoom = 1; G.focus = this.f || (this.f = V3(x, y, z));
   }
 }

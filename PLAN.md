@@ -16,6 +16,13 @@ Niyom: ek bar e ek step. Protita step shesh e game khule khela jabe, tarpor pore
 | 7 | Character + graphics | 8 jon er alada chehara ar body, protita r 3 ta dress (coin diye kena jay), notun vest/helmet, asol megh ar nil akash, tir e halka pani ar fena, pani te dheu er ring, sobuj ghash, ujjol alo, pakhir jhak | **Shesh** |
 | 8 | Mobile + speed | Joystick, 2 ta fire button, shob kaj er button, aim help, nije nije guli (settings e), button size, full screen. 3 dhap graphics nije nije kome. Pakhir dak, buker dhukpuk, guli lagar shobdo, phone speaker er tuning | **Shesh** |
 | 9 | Realistic + purono bhab | Chokchoke bhab kom, rong fika ar gorom (purono chhobir moto). Deyal e brishtir dag, shyaola, khosha plaster er niche iit, purono shutter, pipe, poster. Gari te moricha, dhula, achor, chhade malpotro. Bonduk er kather dag, khoye jawa lohar dhar. Notun gach, narkel gach, ghash. Kapor e bhaj, dhula, vest e webbing. Pata ar ghash er jhilmil kom | **Shesh** |
+| 10 | Asol manusher moto nora-chora | Hata, dour, bosha, shoya, lafano, slide, gun dhora ar guli: asol manusher movement record (mocap) theke. Tana guli korle gun kape, dour theme jay asol manusher moto | **Shesh** |
+| 11 | Emote | Hi, bye, propose, heart, right, okay, no, hasa, kada, dukkho, clap, salute ar mojar nach. PC te H chepe dhorun, phone e hashi-mukh button | **Shesh** |
+| 12 | Biman, parachute, landing | Biman aste jay, parachute thik moto khule, mati te nemei dour deya jay | **Shesh** |
+| 13 | Control | PC te protita kaj er key nije set kora jay (Settings > Keyboard and mouse), default key deya ache. Phone er button soriye nije moto boshano jay (Settings > Phone buttons > Move the buttons) | **Shesh** |
+| 14 | Asol gun er nam, Bangla lekha kom | M4A1, AK47, AWM, MP5, Desert Eagle... shob nam asol | **Shesh** |
+| 15 | Lobby ar dhokar feel | Notun title screen, samner alo, squad er shathe jeep ar biman, protita character er mukher chobi | **Shesh** |
+| 16 | Realistic character, gari, gun, prokriti | 8 ta notun manush (asol mukh, kapor, chul, juta, dastana), shob somoy backpack, notun vest ar helmet, golai body wala purono gari, asol chobir akash, ghash, mati, deyal. Shob matte, chokchoke na. Durer jinis halka kore gati thik rakha | **Shesh** |
 
 ## Kothay ki ache
 
@@ -26,7 +33,10 @@ Niyom: ek bar e ek step. Protita step shesh e game khule khela jabe, tarpor pore
 - `js/world.js`: collision, terrain, gach
 - `js/worn.js`: purono bhab: dag, shyaola, moricha, dhula, achor (kom ba beshi korte `js/world.js` er `old` er number bodlan: peel ar rust joto choto, toto beshi)
 - `js/nature.js`: akash, megh, shurjo, pani, pakhi, rong er tone
-- `js/people.js`: 8 jon er chehara, body, dress (`LOOKS`), vest ar helmet
+- `js/people.js`: 8 jon er dress er rong (`LOOKS`), vest, helmet ar bag er rong (`KIT`); body ar kapor er data `lib/people.data.js` e
+- `js/emotes.js`: shob emote ar nach, `lib/motion.data.js`: asol manusher movement er data
+- `js/keys.js`: keyboard er default key ar nije key bodlano
+- `css/fonts.css`: lekhar font, `CREDITS.txt`: onner banano jinish er nam ar licence (ei file ta muchben na)
 - `js/thumbs.js`: phone er joystick, button, aim help
 - `js/vehicles.js`: gari, CNG, bike, ghora r model, chalano, seat, dhakka, bisforon (speed ar HP `js/config.js` er `VEHICLES` e)
 - `js/fight.js`: tin wall, grenade, smoke, flash, guli r dag, bisforon

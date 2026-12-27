@@ -6,25 +6,18 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
   'vec3 CustomToneMapping( vec3 color ) { color*=toneMappingExposure; float l=dot(color,vec3(.2126,.7152,.0722)); color=max(mix(vec3(l),color,.90),0.); color=clamp((color*(2.51*color+.03))/(color*(2.43*color+.59)+.14),0.,1.); return color*vec3(.925,.875,.775)+vec3(.010,.010,.011); }');
 
 const Nature = {
-  HAZE: [.66, .70, .68], SUN: V3(.62, .60, .42).normalize(),
-  // The sky is painted once into a cube picture, so the clouds can be real lumps of vapour lit by the sun
+  HAZE: [.63, .685, .70], SUN: V3(.62, .60, .42).normalize(),
+  // The sky is a photograph of a real one, faded a little and turned so that its sun stands where the light comes from
   sky(w, size = 1024) {
     const R = w.renderer, S = w.scene, sun = w.sunDir = this.SUN.clone(), H = this.HAZE, hz = `vec3(${H.map(v => v.toFixed(3))})`;
-    const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false, uniforms: { s: { value: sun } }, vertexShader: 'varying vec3 d; void main(){d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `
-      varying vec3 d; uniform vec3 s;
-      float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-      float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
-      float fb(vec3 p,int o){float a=.5,v=0.;for(int i=0;i<5;i++){if(i>=o)break;v+=a*n(p);p=p*2.07+vec3(3.1,1.7,5.3);a*=.5;}return v;}
-      // heaps between 1 and 2 km up: flat below, billowing above
-      float dens(vec3 p,int o){float y=(p.y-1.)/.95; if(y<0.||y>1.)return 0.; float big=n(vec3(p.x*.42+7.,2.,p.z*.42+3.)); float k=fb(vec3(p.x*1.5,p.y*1.9,p.z*1.5)+11.,o); return clamp((k+big*.46-.755-y*y*.34)*smoothstep(0.,.12,y)*6.5,0.,1.);}
-      void main(){vec3 v=normalize(d); float y=max(v.y,0.),sd=max(dot(v,s),0.);
-        vec3 c=mix(${hz},vec3(.13,.25,.42),1.-exp(-y*2.6)); c=mix(c,vec3(.09,.19,.35),smoothstep(.35,1.,y)*.6); c+=vec3(1.,.78,.48)*(pow(sd,5.)*.13+pow(sd,48.)*.22); c+=vec3(7.,5.8,4.)*smoothstep(.99945,.9998,sd);
-        // thin high streaks
-        vec2 q=v.xz/(y+.16); float ci=fb(vec3(q.x*.7+q.y*.5,q.y*2.6-q.x*.9,1.),5); c=mix(c,vec3(.95,.97,1.),smoothstep(.5,.85,ci)*.42*smoothstep(.08,.35,y));
-        if(v.y>.03){ float t0=1./v.y,t1=1.95/v.y; t1=min(t1,t0+5.); float dt=(t1-t0)/30.,T=1.; vec3 L=vec3(0.); float t=t0+dt*h(v*917.);
-          for(int i=0;i<30;i++){ vec3 p=v*t; float e=dens(p,5); if(e>.01){ float sh=0.; for(int j=1;j<4;j++)sh+=dens(p+s*float(j)*.13,3); float lit=exp(-sh*1.25),a=1.-exp(-e*dt*9.); vec3 k=vec3(.98,.90,.77)*lit*(1.+pow(sd,10.)*.5)+mix(vec3(.42,.47,.52),vec3(.60,.65,.68),clamp((p.y-1.)*1.2,0.,1.))*.62; L+=T*a*k; T*=1.-a; if(T<.02)break; } t+=dt; }
-          float far=smoothstep(.04,.27,v.y); c=mix(c,c*T+L,far); }
-        c=mix(${hz},c,smoothstep(0.,.10,v.y)); gl_FragColor=vec4(c,1.);}` });
+    const ph = w.pic.sky, el = Math.asin(sun.y), az = Math.atan2(sun.z, sun.x); ph.wrapS = THREE.RepeatWrapping; ph.colorSpace = THREE.NoColorSpace; ph.generateMipmaps = false; ph.minFilter = THREE.LinearFilter; ph.needsUpdate = true;
+    const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false, uniforms: { s: { value: sun }, t: { value: ph } }, vertexShader: 'varying vec3 d; void main(){d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `
+      varying vec3 d; uniform vec3 s; uniform sampler2D t;
+      void main(){vec3 v=normalize(d); float e=asin(clamp(v.y,-1.,1.)), sd=max(dot(v,s),0.);
+        e=e<${el.toFixed(4)}?e*${(.836 / el).toFixed(4)}:.836+(e-${el.toFixed(4)})*${((1.5708 - .836) / (1.5708 - el)).toFixed(4)};
+        vec3 c=pow(texture2D(t,vec2(.595+(atan(v.z,v.x)-(${az.toFixed(4)}))/6.28319,1.-clamp((.5-e/3.14159)/.53,0.,.995))).rgb,vec3(2.4))*4.;
+        c=mix(vec3(dot(c,vec3(.25,.6,.15))),c,.80)*vec3(1.52,1.44,1.30); c+=vec3(1.,.80,.52)*(pow(sd,6.)*.10+pow(sd,60.)*.3)+vec3(7.,5.8,4.)*smoothstep(.99945,.9998,sd);
+        c=mix(${hz},c,smoothstep(0.,.13,v.y)); gl_FragColor=vec4(c,1.);}` });
     const sc = new THREE.Scene(); sc.add(new THREE.Mesh(new THREE.SphereGeometry(10, 40, 24), m)); const tm = R.toneMapping; R.toneMapping = THREE.NoToneMapping;
     const rt = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType }); new THREE.CubeCamera(.1, 50, rt).update(R, sc); S.background = rt.texture;
     const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromCubemap(rt.texture).texture; pm.dispose(); R.toneMapping = tm; S.environmentIntensity = .62; S.fog = new THREE.Fog(new THREE.Color().setRGB(...H), 220, 1900);

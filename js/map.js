@@ -5,27 +5,27 @@ const HGT = new Float32Array((HN + 1) * (HN + 1));
 
 // r = flat radius, y = ground level. Order matters: ROADS and a few systems refer to places by index.
 const POIS = [
-  { id: 'haat', name: 'Haat Bazaar', bn: 'হাট বাজার', x: 0, z: 30, r: 58, y: 6 },
-  { id: 'ghat', name: 'Launch Ghat', bn: 'লঞ্চ ঘাট', x: -40, z: 548, r: 48, y: 2.4 },
-  { id: 'kiln', name: 'Itbhata', bn: 'ইটভাটা', x: -430, z: -110, r: 46, y: 6 },
-  { id: 'tea', name: 'Cha Bagan', bn: 'চা বাগান', x: 385, z: -365, r: 34, y: 27 },
-  { id: 'yard', name: 'Ship Yard', bn: 'জাহাজ ভাঙা', x: 600, z: 110, r: 46, y: 2.6 },
-  { id: 'gram', name: 'Shonagram', bn: 'সোনাগ্রাম', x: -370, z: 290, r: 52, y: 5 },
-  { id: 'tower', name: 'Betar Pahar', bn: 'বেতার পাহাড়', x: 60, z: -470, r: 24, y: 64 },
-  { id: 'shelter', name: 'Cyclone Shelter', bn: 'আশ্রয় কেন্দ্র', x: -150, z: -365, r: 38, y: 9 },
-  { id: 'mill', name: 'Rice Mill', bn: 'চালকল', x: 350, z: 395, r: 36, y: 5 },
-  { id: 'shohor', name: 'Notun Shohor', bn: 'নতুন শহর', x: -205, z: 50, r: 88, y: 7, gates: [[88, 0], [-88, 0], [0, 88], [0, -88]] },
-  { id: 'ghati', name: 'Biman Ghati', bn: 'বিমান ঘাঁটি', x: 385, z: -60, r: 112, y: 7, gates: [[-108, 0], [108, 0], [-20, 60], [60, -100]] },
-  { id: 'kar', name: 'Karkhana', bn: 'কারখানা', x: -40, z: -200, r: 58, y: 8 },
-  { id: 'college', name: 'Kalchor College', bn: 'কলেজ', x: -300, z: -310, r: 46, y: 11 },
-  { id: 'sena', name: 'Sena Camp', bn: 'সেনা ক্যাম্প', x: -540, z: 110, r: 50, y: 6, gates: [[50, 0], [0, 50], [0, -50]] },
-  { id: 'bidyut', name: 'Bidyut Kendra', bn: 'বিদ্যুৎ কেন্দ্র', x: 515, z: -225, r: 48, y: 8 },
-  { id: 'ghonta', name: 'Ghontaghor', bn: 'ঘণ্টাঘর', x: 290, z: 205, r: 46, y: 6 },
-  { id: 'raj', name: 'Rajbari', bn: 'রাজবাড়ি', x: -190, z: 400, r: 50, y: 6 },
-  { id: 'jele', name: 'Jele Para', bn: 'জেলে পাড়া', x: -565, z: -235, r: 34, y: 2.3 },
+  { id: 'haat', name: 'Market', x: 0, z: 30, r: 58, y: 6 },
+  { id: 'ghat', name: 'River Port', x: -40, z: 548, r: 48, y: 2.4 },
+  { id: 'kiln', name: 'Brick Kiln', x: -430, z: -110, r: 46, y: 6 },
+  { id: 'tea', name: 'Tea Garden', x: 385, z: -365, r: 34, y: 27 },
+  { id: 'yard', name: 'Ship Yard', x: 600, z: 110, r: 46, y: 2.6 },
+  { id: 'gram', name: 'Old Village', x: -370, z: 290, r: 52, y: 5 },
+  { id: 'tower', name: 'Radio Hill', x: 60, z: -470, r: 24, y: 64 },
+  { id: 'shelter', name: 'Cyclone Shelter', x: -150, z: -365, r: 38, y: 9 },
+  { id: 'mill', name: 'Rice Mill', x: 350, z: 395, r: 36, y: 5 },
+  { id: 'shohor', name: 'New Town', x: -205, z: 50, r: 88, y: 7, gates: [[88, 0], [-88, 0], [0, 88], [0, -88]] },
+  { id: 'ghati', name: 'Airfield', x: 385, z: -60, r: 112, y: 7, gates: [[-108, 0], [108, 0], [-20, 60], [60, -100]] },
+  { id: 'kar', name: 'Factory', x: -40, z: -200, r: 58, y: 8 },
+  { id: 'college', name: 'College', x: -300, z: -310, r: 46, y: 11 },
+  { id: 'sena', name: 'Army Camp', x: -540, z: 110, r: 50, y: 6, gates: [[50, 0], [0, 50], [0, -50]] },
+  { id: 'bidyut', name: 'Power Plant', x: 515, z: -225, r: 48, y: 8 },
+  { id: 'ghonta', name: 'Clock Tower', x: 290, z: 205, r: 46, y: 6 },
+  { id: 'raj', name: 'Old Palace', x: -190, z: 400, r: 50, y: 6 },
+  { id: 'jele', name: 'Fishing Village', x: -565, z: -235, r: 34, y: 2.3 },
 ];
 // Sandbar out at sea where everybody waits for the plane. Not a place to land, so it is kept out of POIS.
-const START = { id: 'start', name: 'Shuru Char', bn: 'শুরুর চর', x: 636, z: 636, r: 62, y: 2.1 };
+const START = { id: 'start', name: 'Start Island', x: 636, z: 636, r: 62, y: 2.1 };
 const PLACE = Object.fromEntries(POIS.map(p => [p.id, p]));
 // [from, to, paved]
 const ROADS = [
