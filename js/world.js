@@ -146,11 +146,11 @@ const FACES = [[1, 0, 0, 0, 0, -1, 0, 1, 0], [-1, 0, 0, 0, 0, 1, 0, 1, 0], [0, 1
 class World {
   constructor(scene, renderer) { this.scene = scene; this.renderer = renderer; this.batches = new Map(); this.anchors = []; this.parks = []; this.keepOut = []; this.zips = []; this.cells = []; this.time = { value: 0 }; this.F = null; this.mc = new Map(); this.visT = 0; buildMap(); }
   async loadTextures() {
-    const loader = new THREE.TextureLoader(); this.tex = {};
+    const loader = new THREE.TextureLoader(); this.tex = {}; await Load.world(); const ASSETS = Load.D.assets; Load.D.assets = null;
     await Promise.all(Object.entries(ASSETS.tex).map(async ([k, url]) => {
       const t = await loader.loadAsync(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
       if (!k.endsWith('_n')) t.colorSpace = THREE.SRGBColorSpace; this.tex[k] = t;
-    })); this.pic = {}; for (const k in ASSETS.pic) { const t = this.pic[k] = await loader.loadAsync(ASSETS.pic[k]); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; }
+    })); this.pic = {}; await Promise.all(Object.keys(ASSETS.pic).map(async k => { const t = this.pic[k] = await loader.loadAsync(ASSETS.pic[k]); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; }));
     const T = this.tex, M = (map, o = {}) => Worn.matte({ map: T[map], normalMap: T[map + '_n'] || null, ...o });
     this.mats = {
       // take a colour after a colon, for example 'paint:#d98a72'
@@ -363,7 +363,8 @@ class World {
     A.count = n; B.count = m; A.instanceMatrix.needsUpdate = B.instanceMatrix.needsUpdate = true;
   }
 
-  build() { Nature.sky(this, Thumbs.small || Save.d.set.q === 'low' ? 512 : 1024); Nature.birds(this); this.buildTerrain(); this.buildPOIs(); this.flush(); this.buildPlants(); }
+  // tick = lets the loading bar move between two parts
+  async build(tick) { Nature.sky(this, Load.small ? 512 : 1024); Nature.birds(this); await tick(); this.buildTerrain(); await tick(); this.buildPOIs(); await tick(); this.flush(); await tick(); this.buildPlants(); await tick(); }
   update(dt, focus, cam, zoom = 1) {
     this.time.value += dt; Nature.update(this, dt, cam); if (this.gk) this.updateGrass(focus.x, focus.z); if ((this.visT -= dt) <= 0) { this.visT = .2; this.detail(cam, zoom * this.K); }
     // in the lobby the light comes from in front of the squad and is a little brighter

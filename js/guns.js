@@ -199,7 +199,7 @@ Object.assign(Models, {
   pics: new Map(),
   pic(id, att) {
     let key = id; if (att) for (const s in SLOTS) if (att[s]) key += '|' + att[s]; let p = this.pics.get(key); if (p) return p; const G = this.game, R = G.renderer, au = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; const gun = GUNS[id] || id === 'dao', env = G.scene.environment;
-    p = gun ? this.photo(R, this.gun(id, att).geo, this.gunMat, 264, 88, { env }) : this.photo(R, this.items[id], this.matOf(id), 72, 72, { env, turn: ATTACH[id] ? .35 : -.7, up: 1.6, dim: ATTACH[id] ? 0 : .46 }); R.shadowMap.autoUpdate = au; const n = this.pics.size, sh = this.sheet || (this.sheet = document.head.appendChild(document.createElement('style')).sheet); sh.insertRule(`.pic${n}{background-image:url(${p})}`, sh.cssRules.length); p = `<i class="pic ${gun ? 'wide ' : ''}pic${n}"></i>`; this.pics.set(key, p); return p;
+    p = Load.D.icons.pic[key] || (gun ? this.photo(R, this.gun(id, att).geo, this.gunMat, 264, 88, { env }) : this.photo(R, this.items[id], this.matOf(id), 72, 72, { env, turn: ATTACH[id] ? .35 : -.7, up: 1.6, dim: ATTACH[id] ? 0 : .46 })); R.shadowMap.autoUpdate = au; const n = this.pics.size, sh = this.sheet || (this.sheet = document.head.appendChild(document.createElement('style')).sheet); sh.insertRule(`.pic${n}{background-image:url(${p})}`, sh.cssRules.length); p = `<i class="pic ${gun ? 'wide ' : ''}pic${n}"></i>`; this.pics.set(key, p); return p;
   },
   // attachments lying on the ground or in the bag
   bits() {

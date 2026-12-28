@@ -47,7 +47,9 @@ const riverDist = (x, z) => Math.min(z > RIVER_Z ? Math.abs(x - riverX(z)) : 1e3
 const riverK = (x, z) => 1 - smooth(7, 20, riverDist(x, z));
 
 function rawHeight(x, z, dry) {
-  const d = Math.hypot(x, z), a = Math.atan2(z, x), R = ISLAND + Math.sin(a * 3 + .6) * 30 + Math.sin(a * 5 + 2) * 20 + Math.sin(a * 9) * 9;
+  const d = Math.hypot(x, z), a = Math.atan2(z, x), R = ISLAND + Math.sin(a * 3 + .6) * 30 + Math.sin(a * 5 + 2) * 20 + Math.sin(a * 9) * 9, Q = PLACE.ghat;
+  // open sea: nothing to work out
+  if (d > R + 16 && (z <= Q.z + 40 || Math.abs(x - Q.x) > 96) && Math.hypot(x - START.x, z - START.z) > START.r + 52) return -6 - Math.min(40, (d - R - 16) * .9);
   let h = 6 + (fbm(x * .0055 + 10, z * .0055 + 4) - .5) * 24 + (fbm(x * .03, z * .03) - .5) * 3.2;
   for (const [hx, hz, H, s] of HILLS) { const q = (x - hx) ** 2 + (z - hz) ** 2; if (q < s * 6) h += H * Math.exp(-q / s) * (.86 + noise2(x * .05, z * .05) * .28); }
   if (h < 2.6) h = 2.6 + (h - 2.6) * .22;

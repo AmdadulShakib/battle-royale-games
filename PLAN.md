@@ -19,13 +19,19 @@ Niyom: ek bar e ek step. Protita step shesh e game khule khela jabe, tarpor pore
 | 10 | Asol manusher moto nora-chora | Hata, dour, bosha, shoya, lafano, slide, gun dhora ar guli: asol manusher movement record (mocap) theke. Tana guli korle gun kape, dour theme jay asol manusher moto | **Shesh** |
 | 11 | Emote | Hi, bye, propose, heart, right, okay, no, hasa, kada, dukkho, clap, salute ar mojar nach. PC te H chepe dhorun, phone e hashi-mukh button | **Shesh** |
 | 12 | Biman, parachute, landing | Biman aste jay, parachute thik moto khule, mati te nemei dour deya jay | **Shesh** |
-| 13 | Control | PC te protita kaj er key nije set kora jay (Settings > Keyboard and mouse), default key deya ache. Phone er button soriye nije moto boshano jay (Settings > Phone buttons > Move the buttons) | **Shesh** |
+| 13 | Control | PC te protita kaj er key nije set kora jay (Settings > Keyboard and mouse), default key deya ache. Phone er button soriye nije moto boshano jay (step 19 dekhun) | **Shesh** |
 | 14 | Asol gun er nam, Bangla lekha kom | M4A1, AK47, AWM, MP5, Desert Eagle... shob nam asol | **Shesh** |
 | 15 | Lobby ar dhokar feel | Notun title screen, samner alo, squad er shathe jeep ar biman, protita character er mukher chobi | **Shesh** |
 | 16 | Realistic character, gari, gun, prokriti | 8 ta notun manush (asol mukh, kapor, chul, juta, dastana), shob somoy backpack, notun vest ar helmet, golai body wala purono gari, asol chobir akash, ghash, mati, deyal. Shob matte, chokchoke na. Durer jinis halka kore gati thik rakha | **Shesh** |
+| 17 | Loading banner ar druto shuru | 3 ta bodlano banner (game er nijer drishyo), tip, progress bar ar %. Age dorkari jinis load hoy, baki operator pichone. Phone er jonno halka chobi | **Shesh** |
+| 18 | Asol dekhte icon | Button, menu ar emote er icon ekhon game er nijer soldier, gun ar jinisher 3D chobi, ek nojorei bojha jay | **Shesh** |
+| 19 | Nijer moto button (Customize buttons) | Settings > Phone controls > Customize buttons, ba Pause > Customize buttons. Button ar map, gun, squad list tene boshano, size, opacity, lukano, 3 ta layout, 2/3/4 finger er ready layout | **Shesh** |
 
 ## Kothay ki ache
 
+- `js/load.js`: loading screen, tip, ar kon data kokhon nambe. Banner: `img/banner1.webp`, `banner2.webp`, `banner3.webp` (1600x900, bodlate chaile eki name nijer chobi rakhun)
+- `lib/world.data.js`: mati, akash, deyal er chobi, `lib/world.small.js`: phone er jonno choto version, `lib/icons.data.js`: shob icon
+- `.htaccess`: server ke bole file chepe pathate ar phone e rekhe dite, jate porer bar druto khole
 - `js/config.js`: gun, zone, speed er shob number
 - `js/guns.js`: shob gun ar attachment er 3D model ar chobi (number gulo `js/config.js` er `GUNS` ar `ATTACH` e)
 - `js/map.js`: jayga gulor nam/position, rasta, nodi, jomir uchu-nichu
@@ -33,7 +39,7 @@ Niyom: ek bar e ek step. Protita step shesh e game khule khela jabe, tarpor pore
 - `js/world.js`: collision, terrain, gach
 - `js/worn.js`: purono bhab: dag, shyaola, moricha, dhula, achor (kom ba beshi korte `js/world.js` er `old` er number bodlan: peel ar rust joto choto, toto beshi)
 - `js/nature.js`: akash, megh, shurjo, pani, pakhi, rong er tone
-- `js/people.js`: 8 jon er dress er rong (`LOOKS`), vest, helmet ar bag er rong (`KIT`); body ar kapor er data `lib/people.data.js` e
+- `js/people.js`: 8 jon er dress er rong (`LOOKS`), vest, helmet ar bag er rong (`KIT`); body ar kapor er data `lib/people/` e (protita operator er alada file)
 - `js/emotes.js`: shob emote ar nach, `lib/motion.data.js`: asol manusher movement er data
 - `js/keys.js`: keyboard er default key ar nije key bodlano
 - `css/fonts.css`: lekhar font, `CREDITS.txt`: onner banano jinish er nam ar licence (ei file ta muchben na)

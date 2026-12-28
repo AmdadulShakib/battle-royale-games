@@ -3,7 +3,7 @@
 const Models = {
   guns: {}, items: {},
   async load() {
-    await Folk.load(); this.clips = {}; this.moves();
+    this.clips = {}; this.moves();
     this.gunMat = this.metal();
     this.itemMat = Worn.item(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, metalness: .04 }));
     for (const id of [...Object.keys(GUNS), 'dao']) this.guns[id] = this.gun(id);
@@ -22,7 +22,7 @@ const Models = {
     { const I = PEOPLE.idle, u2 = Uint8Array.from(atob(I.data), c => c.charCodeAt(0)), E = new Int16Array(u2.buffer), nb2 = I.names.length, T = new Float32Array(I.n), H = new Float32Array(I.n * 3), Q = I.names.map(() => new Float32Array(I.n * 4)); let a = 0; for (let i = 0; i < I.n; i++) { T[i] = i / (I.n - 1) * I.T; for (let e = 0; e < 3; e++) H[i * 3 + e] = E[a++] / 100; for (let b = 0; b < nb2; b++) { const x = E[a++] / 32767, y = E[a++] / 32767, z = E[a++] / 32767; Q[b].set([x, y, z, Math.sqrt(Math.max(0, 1 - x * x - y * y - z * z))], i * 4); } } this.clips.Idle = new THREE.AnimationClip('Idle', I.T, [new THREE.VectorKeyframeTrack('Hips.position', T, H), ...I.names.map((n, i) => new THREE.QuaternionKeyframeTrack(n + '.quaternion', T, Q[i]))]); }
   },
   // a move for the legs of this person: the hips ride as high as the legs are long
-  clip(op, n) { const C = this.fits || (this.fits = {}), k = op + n; if (!C[k]) { const c = this.clips[n], [h, ...r] = c.tracks, f = PEOPLE.ops[op].hip; C[k] = new THREE.AnimationClip(n, c.duration, [new THREE.VectorKeyframeTrack(h.name, h.times, h.values.map(v => v * f)), ...r]); } return C[k]; },
+  clip(S, n) { const C = this.fits || (this.fits = {}), k = S.body + n; if (!C[k]) { const c = this.clips[n], [h, ...r] = c.tracks, f = S.hip; C[k] = new THREE.AnimationClip(n, c.duration, [new THREE.VectorKeyframeTrack(h.name, h.times, h.values.map(v => v * f)), ...r]); } return C[k]; },
   matOf(id) { const m = /^(vest|helm|pack)(\d)$/.exec(id); return m ? Folk.kitMat(m[1], +m[2], 1) : ATTACH[id] ? this.gunMat : this.itemMat; },
   merge(parts) {
     return THREE.mergeGeometries(parts.map(([g, col]) => {
@@ -55,29 +55,29 @@ const _RX = new THREE.Vector3(1, .12, 0), _RY = new THREE.Vector3(-.1, -.5, -.85
 class Rig {
   constructor(opId, scene, look = 0) {
     // while the picture is drawn, the bones of people nobody sees are left alone
-    this.scene = scene; this.op = opId; this.root = new THREE.Group(); const up = this.root.updateMatrixWorld; this.root.updateMatrixWorld = function (f) { if (this.visible || !Rig.idle) up.call(this, f); }; this.inner = new THREE.Group(); this.root.add(this.inner);
-    const F = Folk.frame(opId), B = this.b = F.b; this.model = F.root; this.skel = F.skeleton; this.inner.add(this.model);
-    const put = (geo, mat) => { const m = new THREE.SkinnedMesh(geo, mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.mat = mat; this.model.add(m); m.bind(this.skel, new THREE.Matrix4()); return m; }; this.skin = put(Folk.build(opId), Folk.mat(opId, look)); this.vest = put(Folk.vest(opId, 1), Folk.kitMat('vest', 1)); this.helm = put(Folk.gear('helm1'), Folk.kitMat('helm', 1)); this.pack = put(Folk.gear('pack0'), Folk.kitMat('pack', 0)); this.strap = put(Folk.strap(opId, 0), Folk.kitMat('pack', 0)); this.strap.castShadow = false; this.meshes = [this.skin, this.vest, this.helm, this.pack, this.strap]; this.lv = [0, 0, 0];
-    this.mixer = new THREE.AnimationMixer(this.model); this.act = {}; this.wt = {}; this.tw = {}; for (const n of GAITS) { const a = this.mixer.clipAction(Models.clip(opId, n)); a.play(); this.wt[n] = this.tw[n] = n === 'Idle' ? 1 : 0; a.setEffectiveWeight(this.wt[n]); this.act[n] = a; } this.ph = Math.random(); this.hot = this.rdy = this.move = this.turnK = this.acc = this.v0 = 0; this.gp = V3(); this.gq = new THREE.Quaternion(); this.arms = ['Left', 'Right'].flatMap(s => ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map(n => ({ b: B[s + n], q: new THREE.Quaternion(), s }))); this.mixer.update(Math.random() * 3);
+    this.scene = scene; this.op = opId; this.spec = Folk.spec(opId, look); this.suit = Folk.suit(this.spec); this.suit.use++; this.low = 0; this.root = new THREE.Group(); const up = this.root.updateMatrixWorld; this.root.updateMatrixWorld = function (f) { if (this.visible || !Rig.idle) up.call(this, f); }; this.inner = new THREE.Group(); this.root.add(this.inner);
+    const F = Folk.frame(this.suit), B = this.b = F.b; this.model = F.root; this.skel = F.skeleton; this.inner.add(this.model);
+    const put = (geo, mat) => { const m = new THREE.SkinnedMesh(geo, mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.mat = mat; this.model.add(m); m.bind(this.skel, new THREE.Matrix4()); return m; }; const S = this.suit; this.skin = put(Tailor.geo(S, 0), Folk.mat(S, this.spec)); this.vest = put(Tailor.vest(S, 1, 0), Folk.kitMat('vest', 1, 0, S.sex)); this.helm = put(Folk.gear('helm1'), Folk.kitMat('helm', 1)); this.pack = put(Folk.gear('pack0'), Folk.kitMat('pack', 0)); this.strap = put(Tailor.strap(S, 0), Folk.kitMat('pack', 0)); this.strap.castShadow = false; this.meshes = [this.skin, this.vest, this.helm, this.pack, this.strap]; this.lv = [0, 0, 0];
+    this.mixer = new THREE.AnimationMixer(this.model); this.act = {}; this.wt = {}; this.tw = {}; for (const n of GAITS) { const a = this.mixer.clipAction(Models.clip(S, n)); a.play(); this.wt[n] = this.tw[n] = n === 'Idle' ? 1 : 0; a.setEffectiveWeight(this.wt[n]); this.act[n] = a; } this.ph = Math.random(); this.hot = this.rdy = this.move = this.turnK = this.acc = this.v0 = 0; this.gp = V3(); this.gq = new THREE.Quaternion(); this.arms = ['Left', 'Right'].flatMap(s => ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map(n => ({ b: B[s + n], q: new THREE.Quaternion(), s }))); this.mixer.update(Math.random() * 3);
     this.gun = new THREE.Group(); this.gunMesh = new THREE.Mesh(Models.guns.dao.geo, Models.gunMat); this.gunMesh.castShadow = true; this.clip = new THREE.Mesh(Models.guns.dao.geo, Models.gunMat); this.clip.visible = false; this.bomb = new THREE.Mesh(Models.items.nade, Models.itemMat); this.bomb.visible = false; this.root.add(this.bomb); this.jolt = 0; this.gun.add(this.gunMesh, this.clip); this.root.add(this.gun); this.weapon = 'dao'; this.G = Models.guns.dao; this.slung = new THREE.Mesh(Models.guns.dao.geo, Models.gunMat); this.sling = new THREE.Group(); this.sling.position.set(-15, -22, -17); this.sling.rotation.set(1.62, .16, 0, 'ZXY'); this.sling.scale.setScalar(100); this.slung.visible = false; this.sling.add(this.slung); B.Spine2.add(this.sling); this.setGear(0, 0, 0);
     this.kick = 0; this.crouch = 0; this.aim = 0; this.leg = 0; this.lean = 0; this.fall = 0; this.t = Math.random() * 9;
     scene.add(this.root);
   }
-  dispose() { this.scene.remove(this.root); if (this.chute) this.scene.remove(this.chute); this.mixer.stopAllAction(); this.skel.dispose(); }
+  dispose() { this.scene.remove(this.root); if (this.chute) this.scene.remove(this.chute); this.mixer.stopAllAction(); this.skel.dispose(); this.suit.use--; }
   // g = gun in hand or null for the dao, back = gun on the back; both { id, att }
   setGun(g, back) { this.weapon = g ? g.id : 'dao'; const G = this.G = g ? Models.gun(g.id, g.att) : Models.guns.dao; this.cut = false; this.clip.visible = false; this.gunMesh.geometry = G.geo; this.tmpBack = false; this.slung.visible = !!back; if (back) { const q = Models.gun(back.id, back.att); this.slung.geometry = q.geo; this.slung.position.z = -(q.muz + .3) / 2; } }
   // take the magazine (or pump handle) off the model so the left hand can carry it
   split(on) { const G = this.G; if (!G.bare) on = false; if (on !== this.cut) { this.cut = on; this.gunMesh.geometry = on ? G.bare() : G.geo; if (on) this.clip.geometry = G.loose(); this.clip.visible = on; } return on; }
   // levels of vest, helmet and bag; there is always a bag, level 0 is the small one. The gun on the back hangs beside it
   setGear(v, h, p) {
-    this.lv = [v, h, p]; const g = PEOPLE.ops[this.op].gear, o = v ? 1 : 0; this.vest.visible = v > 0; if (v) this.vest.mat = Folk.kitMat('vest', v); this.helm.visible = h > 0; if (h) { this.helm.mat = Folk.kitMat('helm', h); Folk.seat(this.op, 'helm', h, o, this.helm.bindMatrix); }
-    this.pack.mat = this.strap.mat = Folk.kitMat('pack', p); Folk.seat(this.op, 'pack', p, o, this.pack.bindMatrix); this.sling.position.set(-BAG_W[p] - 3, -22, g.back[o] - PEOPLE.ops[this.op].bones[3][4] - 5 - p); this.tone(); this.fit();
+    this.lv = [v, h, p]; const S = this.suit, o = v ? 1 : 0; if (v) Tailor.vest(S, v, 0); this.vest.visible = v > 0; if (v) this.vest.mat = Folk.kitMat('vest', v, 0, S.sex); this.helm.visible = h > 0; if (h) { this.helm.mat = Folk.kitMat('helm', h); Folk.seat(S, 'helm', o, this.helm.bindMatrix); }
+    this.pack.mat = this.strap.mat = Folk.kitMat('pack', p); Folk.seat(S, 'pack', o, this.pack.bindMatrix); this.sling.position.set(-BAG_W[p] - 3, -22, S.back[o] - S.bones[3][4] - 5 - p); this.tone(); this.fit();
   }
-  // fewer triangles for people far away
+  // low = 0 close, 1 some way off, 2 far away; thin = through a scope in the middle of a fight
   detail(low, plain, thin = false) { if (low !== this.low || thin !== this.thin) { this.low = low; this.thin = thin; this.fit(); } if (plain !== this.plain) { this.plain = plain; this.tone(); } }
   // plain = a cheaper surface, for people more than a few steps away
   tone() { for (const m of this.meshes) m.material = this.plain ? m.mat.userData.far() : m.mat; }
-  fit() { const [v, h0, p] = this.lv, l = this.low, h = this.thin ? 0 : h0; this.vest.visible = v > 0 && !this.thin; this.helm.visible = h > 0; this.skin.geometry = Folk.build(this.op, l, h > 0); if (v) this.vest.geometry = Folk.vest(this.op, v, l); if (h) this.helm.geometry = Folk.gear('helm' + h, l); this.pack.geometry = Folk.gear('pack' + p, l); this.strap.visible = !l; if (!l) this.strap.geometry = Folk.strap(this.op, v ? 1 : 0); }
+  fit() { const [v, h0, p] = this.lv, l = this.low, h = this.thin ? 0 : h0; this.vest.visible = v > 0 && !this.thin; this.helm.visible = h > 0; this.skin.geometry = Tailor.geo(this.suit, l, h > 0, v > 0 && !this.thin); if (v) this.vest.geometry = Tailor.vest(this.suit, v, l); if (h) this.helm.geometry = Folk.gear('helm' + h, l); this.pack.geometry = Folk.gear('pack' + p, l); this.strap.visible = !l; if (!l) this.strap.geometry = Tailor.strap(this.suit, v ? 1 : 0); }
   // rotate `bone` by world-space quaternion q
   turn(bone, q) { bone.getWorldQuaternion(_q2); _q2.premultiply(q); bone.parent.getWorldQuaternion(_q3).invert(); bone.quaternion.copy(_q3.multiply(_q2)); bone.updateMatrixWorld(true); }
   // Two-bone IK: place `end` at world point t, bending toward pole

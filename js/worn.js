@@ -34,16 +34,33 @@ const Worn = {
       vec3 pl=dc*(.84+.12*wa.g+.14*wb.b); pl=mix(pl,vec3(.165,.145,.11),.04+.07*smoothstep(.48,.8,wa.r)); pl=mix(pl,pl*1.35+.012,max(sc*.3,vMr.z*.5*smoothstep(.45,.65,wb.r)));
       dc=mix(mix(pl,st,steel),wd,wood); rg=mix(.3,max(.12+.4*wa.g,ru*.7)*(1.-wear*.7),steel);`);
   },
-  // People and their gear, in the space their clothes were cut in (z up; c = metres on the surface). Cloth is painted grey and dyed here: sun, sweat, dust of the road. pt = part: 0 skin, 1-5 and 8 cloth, 6 hair, 7 eye
+  // People. pt = part (see PART in people.js): 0 skin, 1-11 cloth and leather, 12 hair, 13-14 own colours, 15 brows; ps.y = shade in folds. Space of the body in centimetres, z up
+  person(m, o) {
+    const { pat, far } = o, u = { value: o.dye }; m.onBeforeCompile = s => {
+      s.uniforms.uDye = u; s.vertexShader = 'attribute vec4 part; uniform vec3 uDye[16]; varying vec3 vDye; varying float vAo; flat varying float vPt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPt=part.x; vAo=part.y/255.; vDye=uDye[int(part.x+.5)];');
+      s.fragmentShader = 'uniform vec3 uDye[16]; varying vec3 vDye; varying float vAo; flat varying float vPt;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        // strands of hair stay thick on small pictures
+        if(vPt>11.5&&vPt<12.5||vPt>14.5){ vec2 tx=vMapUv*vec2(textureSize(map,0)), dx=dFdx(tx), dy=dFdy(tx); float lv=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy)))); diffuseColor.a=min(1.,diffuseColor.a*(1.+lv*.38)); } else diffuseColor.a=1.;`);
+      if (far) return this.soft(s);
+      // light that goes a little way through the skin: a soft warm edge between light and shade
+      s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'float nl0=dot(geometryNormal,directLight.direction); vec3 irradiance=(vPt<.5?clamp((nl0+vec3(.26,.09,.05))/vec3(1.26,1.09,1.05),0.,1.):vec3(dotNL))*directLight.color;'))
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vPt<.5?.58:vPt<5.5?.96:vPt<7.5?.72:vPt<11.5?.8:vPt<12.5?.55:vPt<14.5&&vPt>12.5?.14:.9;');
+    };
+    return this.on(m, 'person' + pat + (far ? 'far' : ''), `vec2 c=q*.01; float ao=vAo; vec3 dye=vDye;
+      ${pat ? `if(vPt>.5&&vPt<${pat === 1 ? '4.5&&vPt!=2.&&vPt!=3.' : '1.5'}){
+        ${pat === 1 ? 'vec4 k=texture2D(tW,c*vec2(1.5,2.1)+.37), j=texture2D(tW,c*vec2(1.9,2.7)+.71); vec3 b=mix(vDye,uDye[2],vPt>2.?.55:1.); dye=mix(dye,b,smoothstep(.50,.53,k.r)*.8); dye=mix(dye,vDye*.36,smoothstep(.60,.63,j.r)*.85); dye=mix(dye,vDye*1.5+.12,smoothstep(.62,.65,k.g*.4+j.r*.2+k.r*.4)*.6);' : ''}
+        ${pat === 2 ? 'vec2 g=abs(fract(c*12.)-.5), t=abs(fract(c*12.+.27)-.5); dye=mix(dye,uDye[2],(step(g.x,.17)+step(g.y,.17))*.36); dye*=1.-.35*(step(t.x,.035)+step(t.y,.035));' : ''}
+        ${pat === 3 ? 'vec2 g=c*16.; g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float r=length(f), a=atan(f.y,f.x), s=smoothstep(.03,.0,r-.20-.10*cos(a*4.))*smoothstep(.02,.05,r-.05); dye=mix(dye,uDye[2],s*.8);' : ''} }` : ''}
+      if(vPt<.5){ dc*=dye; dc*=mix(vec3(.50,.30,.26),vec3(1.),ao); }
+      else if(vPt<11.5){ dc*=dye; vec4 wa=texture2D(tW,c*1.15+.2); float lum=dot(dc,vec3(.3,.59,.11)); dc=mix(dc,vec3(lum)*vec3(1.05,1.,.92),.10); dc*=.90+.20*wa.g; dc*=.34+.66*ao; dc=mix(dc,vec3(.165,.132,.092),(.03+.10*smoothstep(.5,.8,wa.r))+.22*(1.-smoothstep(2.,30.,vWp.z))); }
+      else if(vPt<12.5||vPt>14.5){ dc*=dye*(.30+.70*ao); }`);
+  },
+  // Bags, helmets and vests: the same space, cloth painted grey, stains and dust of the road
   folk(m, o) {
-    const pat = o.pat, kit = o.kit, far = o.far, u = { value: o.dye }; m.onBeforeCompile = s => { s.uniforms.uDye = u; s.vertexShader = 'attribute float part; uniform vec3 uDye[9]; varying vec3 vDye; flat varying float vPt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPt=part; vDye=uDye[int(part+.5)];'); s.fragmentShader = 'uniform vec3 uDye[9]; varying vec3 vDye; flat varying float vPt;\n' + s.fragmentShader.replace('#include <bumpmap_pars_fragment>', THREE.ShaderChunk.bumpmap_pars_fragment.replace(/bumpScale \* texture2D/g, '(vPt<.5?.22:vPt>5.5&&vPt<7.5?.4:1.)*bumpScale*texture2D')); if (far) this.soft(s); };
-    return this.on(m, 'folk' + pat + kit + o.unit + (far ? 'far' : ''), `vec2 c=q*${o.unit.toFixed(2)}; vec4 wa=texture2D(tW,c*1.15+.2), wb=${far ? 'wa.grab' : 'texture2D(tW,c*4.6)'}; float th=${far ? '.5' : 'texture2D(tW,c*9.).b'}; vec3 dye=vDye;
-      ${pat === 1 ? 'if(vPt>.5&&vPt<3.5&&vPt!=2.){ vec4 k=texture2D(tW,c*vec2(1.5,2.1)+.37), j=texture2D(tW,c*vec2(1.9,2.7)+.71); vec3 b=mix(vDye,uDyeT,vPt>2.?.55:1.); dye=mix(dye,b,smoothstep(.50,.53,k.r)*.8); dye=mix(dye,vDye*.36,smoothstep(.60,.63,j.r)*.85); dye=mix(dye,vDye*1.5+.12,smoothstep(.62,.65,k.g*.4+j.r*.2+k.r*.4)*.6); }' : ''}
-      ${pat === 2 ? 'if(vPt>.5&&vPt<1.5){ vec2 g=abs(fract(c*vec2(12.,12.))-.5), t=abs(fract(c*vec2(12.,12.)+.27)-.5); dye=mix(dye,uDyeT,(step(g.x,.17)+step(g.y,.17))*.36); dye*=1.-.35*(step(t.x,.035)+step(t.y,.035)); }' : ''}
-      ${pat === 3 ? 'if(vPt>.5&&vPt<1.5){ vec2 g=c*vec2(16.,16.); g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float r=length(f), a=atan(f.y,f.x), s=smoothstep(.03,.0,r-.20-.10*cos(a*4.))*smoothstep(.02,.05,r-.05); dye=mix(dye,uDyeT,s*.62*smoothstep(.2,.42,wa.g)); }' : ''}
-      if(vPt<.5||(vPt>5.5&&vPt<7.5)){ dc*=vPt>6.5?1.15:.90+.16*wb.r; if(vPt<.5) dc=mix(dc,dc*vec3(.60,.50,.42),.42*smoothstep(.52,.80,wa.r)); }
-      else { dc*=dye; float lum=dot(dc,vec3(.3,.59,.11)); dc=mix(dc,vec3(lum)*vec3(1.08,1.,.88),.12); dc*=.60+.36*wa.g+.24*wb.r+.18*th; dc=mix(dc,vec3(.150,.118,.078),.04+.24*smoothstep(.5,.78,wa.r)${o.unit === 1 ? '+.10*max(up,0.)' : `+.36*(1.-smoothstep(3.,40.,vWp.z))${kit ? '+.10*max(wn.z,0.)' : ''}`});
-        ${kit === 2 ? 'float sc=max(texture2D(tW,c*4.1).a,texture2D(tW,c.yx*7.3+.3).a*.7); dc=mix(dc,vec3(.20,.195,.18),sc*smoothstep(.42,.62,wa.g)*.55); dc=mix(dc,vec3(.10,.055,.03),smoothstep(.70,.80,wa.g*.5+wb.g*.5)*.5);' : kit ? 'dc=mix(dc,dc*1.5+.02,texture2D(tW,c*3.1).a*.22);' : ''} rg=.6; }`.replace(/uDyeT/g, 'uDye[2]'));
+    const kit = o.kit, far = o.far, u = { value: o.dye }; m.onBeforeCompile = s => { s.uniforms.uDye = u; s.vertexShader = 'attribute float part; uniform vec3 uDye[9]; varying vec3 vDye;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vDye=uDye[int(part+.5)];'); s.fragmentShader = 'varying vec3 vDye;\n' + s.fragmentShader; if (far) this.soft(s); };
+    return this.on(m, 'folk' + kit + o.unit + (far ? 'far' : ''), `vec2 c=q*${o.unit.toFixed(2)}; vec4 wa=texture2D(tW,c*1.15+.2), wb=${far ? 'wa.grab' : 'texture2D(tW,c*4.6)'}; float th=${far ? '.5' : 'texture2D(tW,c*9.).b'};
+      dc*=vDye; float lum=dot(dc,vec3(.3,.59,.11)); dc=mix(dc,vec3(lum)*vec3(1.08,1.,.88),.12); dc*=.68+.28*wa.g+.20*wb.r+.14*th; dc=mix(dc,vec3(.150,.118,.078),.04+.16*smoothstep(.5,.78,wa.r)${o.unit === 1 ? '+.10*max(up,0.)' : '+.08*max(wn.z,0.)'});
+      ${kit === 2 ? 'float sc=max(texture2D(tW,c*4.1).a,texture2D(tW,c.yx*7.3+.3).a*.7); dc=mix(dc,vec3(.20,.195,.18),sc*smoothstep(.42,.62,wa.g)*.45); dc=mix(dc,vec3(.10,.055,.03),smoothstep(.72,.82,wa.g*.5+wb.g*.5)*.4);' : 'dc=mix(dc,dc*1.5+.02,texture2D(tW,c*3.1).a*.22);'} rg=.6;`);
   },
   // Small things: faded, scuffed, dusty on top
   item(m) { return this.on(m, 'item', `vec4 wa=texture2D(tW,q*1.9+.3), wb=texture2D(tW,q*6.5); float lum=dot(dc,vec3(.3,.59,.11)), sc=texture2D(tW,q*2.6).a; dc=mix(dc,vec3(lum)*vec3(1.06,1.,.9),.24); dc*=.62+.44*wa.g+.24*wb.r; dc=mix(dc,vec3(.17,.135,.09),.10+.26*smoothstep(.5,.78,wa.r)+.10*max(up,0.)); dc=mix(dc,dc*1.5+.035,sc*.45); rg=.4;`); },

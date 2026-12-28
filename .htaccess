@@ -1,0 +1,18 @@
+# Faster loading on phones. Every part is skipped by itself when the server does not have the module.
+
+# send text files compressed: about a third less to download
+<IfModule mod_filter.c>
+  <IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/x-javascript
+  </IfModule>
+</IfModule>
+
+# lib and img are big and have a number (?v=24) in their address, so the browser may keep them for a month: the second visit starts at once.
+# Raise that number in index.html after changing one of these files. Everything else is checked for a newer version on every visit.
+<IfModule mod_headers.c>
+  <IfModule mod_setenvif.c>
+    SetEnvIf Request_URI "/(lib|img)/" big
+    Header set Cache-Control "no-cache" env=!big
+    Header set Cache-Control "public, max-age=2592000" env=big
+  </IfModule>
+</IfModule>

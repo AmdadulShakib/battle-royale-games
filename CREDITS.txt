@@ -3,7 +3,7 @@ SHESH DOL - credits and licences
 The game code, map, houses, vehicles, guns, logo and menus were made for this game.
 The parts below were made by other people and are used under the licences named here.
 
-SOLDIERS (lib/people.data.js)
+SOLDIERS (lib/people/)
 Everything was changed for this game: fitted to other bodies, simplified, re-coloured, logos removed.
 
   MakeHuman Community (makehumancommunity.org), CC0
@@ -27,7 +27,7 @@ MOVEMENT (lib/motion.data.js)
   The data used in this project was obtained from mocap.cs.cmu.edu.
   The database was created with funding from NSF EIA-0196217.
 
-PHOTOGRAPHS of sky, ground, walls, bark, grass and leaves (lib/assets.data.js)
+PHOTOGRAPHS of sky, ground, walls, bark, grass and leaves (lib/world.data.js, lib/world.small.js)
   Poly Haven (polyhaven.com), CC0
 
 FONTS (css/fonts.css), SIL Open Font License 1.1 (openfontlicense.org)
