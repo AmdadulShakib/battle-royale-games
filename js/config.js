@@ -1,5 +1,5 @@
 'use strict';
-// SHESH DOL — game rules and content tables. Tune the game from this file.
+// RONOJOY — game rules and content tables. Tune the game from this file.
 const CFG = {
   PLAYERS: 48, SQUAD: 4,
   MAX_HP: 200, MAX_EN: 200,

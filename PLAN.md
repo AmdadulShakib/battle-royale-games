@@ -1,4 +1,4 @@
-# SHESH DOL: kajer plan
+# RONOJOY: kajer plan
 
 Lokkho: Free Fire er moto khela, controls ar match flow. Nam, logo, character, map ar model shob amader nijer hobe,
 karon Garena r asset copy kora jay na.
@@ -33,10 +33,11 @@ Niyom: ek bar e ek step. Protita step shesh e game khule khela jabe, tarpor pore
 | 24 | Asol gari | Jeep, off-roader, motorbike ar CNG notun kore, bhitor shoho (seat, steering, chaka, ayna). Bike er handle er shathe haat ghore | **Shesh** |
 | 25 | Asol ghora | Asol ghorar shorir, keshor, lej, jin, lagam. Hata, dulki ar gallop, mati te paa pichlay na | **Shesh** |
 | 26 | Phone er screen blink + test | Screen off/on howar moto jholkani bondho. PC ar phone e shob test | **Shesh** |
+| 27 | Notun naam: RONOJOY | Naam shob jaygay bodlano (loading, start page, lobby, biman, potaka), chhoto logo bam kone, start button niche majhkhane, notun HD poster | **Shesh** |
 
 ## Kothay ki ache
 
-- `js/load.js`: loading screen, tip, ar kon data kokhon nambe. Banner: `img/banner1.webp`, `banner2.webp`, `banner3.webp` (1600x900, bodlate chaile eki name nijer chobi rakhun)
+- `js/load.js`: loading screen, tip, ar kon data kokhon nambe. Banner: `img/banner1.webp`, `banner2.webp`, `banner3.webp` (1920x1080 ba 1600x900, bodlate chaile eki name nijer chobi rakhun)
 - `lib/world.data.js`: mati, akash, deyal er chobi, `lib/world.small.js`: phone er jonno choto version, `lib/icons.data.js`: shob icon
 - `.htaccess`: server ke bole file chepe pathate ar phone e rekhe dite, jate porer bar druto khole
 - `js/config.js`: gun, zone, speed er shob number
