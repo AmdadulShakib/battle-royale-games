@@ -135,11 +135,16 @@ class Actor {
 
   // ---- emotes: only with both feet on the ground; walking, shooting or getting hit ends them
   emote(id) {
-    if (!EMOTES[id] || !this.fit || !this.grounded || this.prone || this.slide > 0 || this.use || this.rel > 0 || this.aimToss || this.toss > 0 || this.speed > 1.6 || this.firing > 0) return false; if (this.crouch) this.stance(0); if (this.crouch) return false; this.emo = { id, t: 0, n: 0 }; this.ads = false; const e = EMOTES[id]; if (e.say) Sound.mood(e.say, this.isPlayer ? null : this.pos);
-    if (this.isPlayer) for (const m of this.mates()) if (m.brain && m.pos.distanceTo(this.pos) < 14) { m.brain.party = { at: this.game.time + rnd(.5, 1.3), id: e.beat ? id : { hi: 'hi', bye: 'bye', propose: pick(['heart', 'laugh', 'nope']), heart: 'heart', laugh: 'laugh', come: 'okay', sad: 'nope', salute: 'salute', bow: 'bow' }[id] || pick(['clap', 'right']) }; } return true;
+    if (!EMOTES[id] || !this.fit || this.aimToss || this.toss > 0) return false; this.wish = { id, t: 1.8 }; this.perform(0); return true;
+  }
+  // Getting ready first: stop reloading, stand up, come to a halt. Then the emote begins by itself
+  perform(dt) {
+    const w = this.wish, id = w.id; w.t -= dt; if (w.t < 0 || !this.fit || this.toss > 0) { this.wish = null; if (this.isPlayer) this.game.ui.toast('Stand still for an emote'); return; } this.use = null; this.rel = 0; this.ads = false; if (this.prone || this.crouch) this.stance(0);
+    if (!this.grounded || this.prone || this.crouch || this.slide > 0 || this.speed > 1.2 || this.firing > 0 || this.melee > 0) return; this.wish = null; this.emo = { id, t: 0, n: 0 }; const e = EMOTES[id]; if (e.say) Sound.mood(e.say, this.isPlayer ? null : this.pos);
+    if (this.isPlayer) for (const m of this.mates()) if (m.brain && m.pos.distanceTo(this.pos) < 14) { m.brain.party = { at: this.game.time + rnd(.5, 1.3), id: e.beat ? id : { hi: 'hi', bye: 'bye', propose: pick(['heart', 'laugh', 'nope']), heart: 'heart', laugh: 'laugh', come: 'okay', sad: 'nope', salute: 'salute', bow: 'bow' }[id] || pick(['clap', 'right']) }; }
   }
   emoting(dt, moving) {
-    const E = this.emo, e = EMOTES[E.id]; E.t += dt; if (moving || !this.fit || !this.grounded || this.crouch || this.prone || this.ads || this.firing > 0 || this.use || this.rel > 0 || this.aimToss || this.toss > 0 || this.drawT > 0 || this.melee > 0 || E.t >= Emote.len(E.id)) { this.emo = null; return; }
+    const E = this.emo, e = EMOTES[E.id]; E.t += dt; if (moving || !this.fit || !this.grounded || this.crouch || this.prone || this.ads || this.firing > 0 || this.use || this.rel > 0 || this.aimToss || this.toss > 0 || this.melee > 0 || E.t >= Emote.len(E.id)) { this.emo = null; return; }
     if (e.beat && E.t < Emote.len(E.id) - .3) while (E.n * Sound.BEAT[e.beat] < E.t + .05) { Sound.groove(e.beat, E.n, this.isPlayer ? null : this.pos, Math.max(0, E.n * Sound.BEAT[e.beat] - E.t)); E.n++; }
   }
 
@@ -208,7 +213,7 @@ class Actor {
     const G = this.game; if (!this.alive) { this.pos.y = Math.max(Col.ground(this.pos.x, this.pos.z, this.pos.y + .3), this.pos.y - 9 * dt); return; }
     this.cd = Math.max(-dt, this.cd - dt); { const g = this.gun, t = g ? this.stat(g).at : .2; this.aimK = clamp(this.aimK + (this.ads && this.drawT <= 0 ? dt / t : -dt / (t * .6)), 0, 1); } for (const k of ['drawT', 'landT', 'downT', 'dipT', 'slideCd', 'skillCd', 'skillT', 'speedT', 'plateT', 'marked', 'firing', 'blind']) if (this[k] > 0) this[k] = Math.max(0, this[k] - dt); if (this.melee > 0) this.melee = Math.max(0, this.melee - dt * 3.2); if (this.toss > 0 && !this.aimToss) this.toss = Math.max(0, this.toss - dt * 2.5); this.bloom = Math.max(0, this.bloom - dt * .05);
     if (this.state === 'plane') { this.pos.copy(G.plane.pos); return; }
-    const m = this.mv, ml = Math.hypot(m.x, m.z), mx = ml > .01 ? m.x / Math.max(1, ml) : 0, mz = ml > .01 ? m.z / Math.max(1, ml) : 0; if (this.emo) this.emoting(dt, ml > .1);
+    const m = this.mv, ml = Math.hypot(m.x, m.z), mx = ml > .01 ? m.x / Math.max(1, ml) : 0, mz = ml > .01 ? m.z / Math.max(1, ml) : 0; if (this.emo) this.emoting(dt, ml > .12); else if (this.wish) this.perform(dt);
     if (this.state === 'sky' || this.state === 'chute') {
       // dive (0 to 1) trades sideways speed for a faster fall
       const sky = this.state === 'sky', D = this.dv = lerp(this.dv, +this.dive, Math.min(1, dt * 3)), sp = sky ? CFG.SKY_STEER * (1 - D * .3) : CFG.CHUTE_STEER, q = Math.min(1, dt * (sky ? 2.2 : 1.7)); this.vx = lerp(this.vx, mx * sp, q); this.vz = lerp(this.vz, mz * sp, q); this.vy = lerp(this.vy, sky ? -lerp(CFG.SKY_FALL, CFG.SKY_DIVE, D) : -lerp(CFG.CHUTE_FALL, CFG.CHUTE_DIVE, D) * lerp(.55, 1, smooth(1, 7, this.high || 9)), Math.min(1, dt * (sky ? 1.4 : 2.6)));

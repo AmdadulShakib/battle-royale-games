@@ -1,27 +1,43 @@
 SHESH DOL - credits and licences
 
-The game code, map, houses, vehicles, guns, logo and menus were made for this game.
+The game code, map, houses, guns, logo and menus were made for this game.
 The parts below were made by other people and are used under the licences named here.
 
-SOLDIERS (lib/people/)
+SOLDIERS AND CLOTHES (lib/wear/, lib/people/)
+All of it comes from the MakeHuman Community (makehumancommunity.org) and its asset packs.
 Everything was changed for this game: fitted to other bodies, simplified, re-coloured, logos removed.
 
-  MakeHuman Community (makehumancommunity.org), CC0
-    base body, faces, skins, eyes, eyebrows, eyelashes, hair (short01, short02, ponytail01, bob01, braid01),
-    male_casualsuit04, male_worksuit01
+ CC0 (public domain)
+  MakeHuman system assets: base body, faces, skins, eyes, eyebrows, eyelashes, casual suits 02 04 05 06, work suit 01,
+    hair short01 short02 short04 afro01 ponytail01 bob01 braid01
+  MargaretToigo (MRT): fisherman sweater, blunt bob with bangs, short and medium gloves, harem pants, wool pants, ankle boots, cap, round glasses
+  Cortu: cargo pants, short messy hair          namuhekam: polo shirt
+  culturalibre: hair 02, hood 2, masks 1 and 3, gloves 1
+  Elvaerwyn: reverse French braid bun, French braid variation
+  punkduck: long01                              Rehman Polanski: viking beard and moustache, hair bun
+  grinsegold: Sigmund beard                     Joel Palmius: T-shirt, medical mask
+  jujube: newsboy cap                           frankyaye: library glasses
+  kwnet_at: optical glasses                     spamrakuen: Sagerfrog's glasses 01 02 04, TBM frames 01
+  littleright: bobcut hair                      sonntag78: jungle book hair           learning: MMA gloves
 
-  Elvaerwyn
-    Male coveralls 1, racing fire suit, hooded sweat jacket, untucked shirt, reverse French braid bun ... CC BY
-    Male flat cap 1 ..................................................................................... CC BY 4.0
-  Elvaerwyn and punkduck
-    EMT uniform jackets and trousers .................................................................... CC BY 4.0
-  punkduck
-    Female tight jeans, running shoes 01 ................................................................ CC BY 3.0
-  Mindfront (Sweden)
-    Male trousers 1, biker boots, tactical vest, patrol cap, helmet KZ45 ................................ CC BY 4.0
-  MRT (toigo) - short gloves ............................................................................ CC0
-  culturalibre - motorcycle helmet ...................................................................... CC0
-  Rehman Polanski - beard, moustache .................................................................... CC0
+ CC BY 4.0
+  Elvaerwyn: untucked shirt, hooded sweat jacket, male coveralls 1, racing fire suits, sneakers, flip flops, boho top, flat cap 1,
+    trilby hat, slouchy beanie 1, scruffy beard 1, braided rows, braid bun, Grump, Keylth, Lara and Maxwell hair, Micky afro, wavy bob
+  Elvaerwyn and punkduck: EMT uniform jackets and trousers
+  Mindfront (Sweden): male trousers 1 and 2, biker boots, Oxford shoes, tactical vests, knitted sweaters 01 and 02, Lusekofta, suit 01,
+    ninja suit, fishing hat, knitted hat, patrol cap, Sherpa hat, helmet KZ45
+  DredNicolson: asymmetric tunic                culturalibre: bowler hat, moustache
+  JALdMIC: M1951 cap                            grinsegold: full beard, moustache
+ CC BY 3.0
+  punkduck: tight jeans, classic jeans, running shoes 01, tennis shoes, winter boots, comfortable sneakers, sun visor, alpha7 hair
+
+VEHICLES AND HORSE (lib/rides.data.js, lib/horse.data.js, lib/horse.small.js), from OpenGameArt.org, all CC0
+Changed for this game: turned, resized, re-coloured, simplified, logos removed; seats, shading and moving parts added.
+  Jeep ......... "Lowpoly soviet jeep", artie31
+  Off-roader ... "Soviet military off-road vehicle", artie31
+  Motorbike .... "Custom Harley Davidson FLH 1972", Esteban Lopez (elopez7)
+  Horse ........ Lyndon Daniels (Realtime Rancher's pack); skeleton by ChadM. Saddle, bridle and gaits were made for this game.
+  The auto rickshaw was made for this game.
 
 MOVEMENT (lib/motion.data.js)
   The data used in this project was obtained from mocap.cs.cmu.edu.
@@ -43,4 +59,4 @@ LICENCE TEXTS
   CC BY 4.0     https://creativecommons.org/licenses/by/4.0/
   MIT           https://opensource.org/license/mit
 
-Gun names are the names of real guns. This game has no connection with their makers, nor with any other battle royale game.
+Gun names are the names of real guns. This game has no connection with their makers, nor with any other battle royale game. It has no connection with the makers of the vehicles either.

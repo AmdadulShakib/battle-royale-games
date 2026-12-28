@@ -16,7 +16,7 @@ const Emote = {
   play(r, dt, s) {
     const { id, t } = s.emote, e = EMOTES[id], T = this.len(id); r.gun.visible = false; r.crouch = r.lean = 0; if (r.emo !== id) { this.end(r); r.emo = id; }
     if (e.clip) {
-      const a = r.act[e.clip] || (r.act[e.clip] = r.mixer.clipAction(Models.clip(r.op, e.clip))); if (!a.isRunning()) a.play(); for (const g of GAITS) r.act[g].setEffectiveWeight(0); a.setEffectiveWeight(1); const L = Models.gait[e.clip].T; a.time = e.n ? t % L : Math.min(t, L - .001); r.mixer.update(0); r.root.updateMatrixWorld(true); for (const S of ['Left', 'Right']) r.curl(S, e.open ? .12 : .4);
+      const a = r.act[e.clip] || (r.act[e.clip] = r.mixer.clipAction(Models.clip(r.suit, e.clip))); if (!a.isRunning()) a.play(); for (const g of GAITS) r.act[g].setEffectiveWeight(0); a.setEffectiveWeight(1); const L = Models.gait[e.clip].T; a.time = e.n ? t % L : Math.min(t, L - .001); r.mixer.update(0); r.root.updateMatrixWorld(true); for (const S of ['Left', 'Right']) r.curl(S, e.open ? .12 : .4);
     } else { r.root.updateMatrixWorld(true); for (const S of ['Left', 'Right']) r.curl(S, .35); this[id](r, t, smooth(0, .4, t) * (1 - smooth(T - .4, T, t)), s); }
     this.bits(r, e, t, dt);
   },

@@ -26,6 +26,13 @@ Niyom: ek bar e ek step. Protita step shesh e game khule khela jabe, tarpor pore
 | 17 | Loading banner ar druto shuru | 3 ta bodlano banner (game er nijer drishyo), tip, progress bar ar %. Age dorkari jinis load hoy, baki operator pichone. Phone er jonno halka chobi | **Shesh** |
 | 18 | Asol dekhte icon | Button, menu ar emote er icon ekhon game er nijer soldier, gun ar jinisher 3D chobi, ek nojorei bojha jay | **Shesh** |
 | 19 | Nijer moto button (Customize buttons) | Settings > Phone controls > Customize buttons, ba Pause > Customize buttons. Button ar map, gun, squad list tene boshano, size, opacity, lukano, 3 ta layout, 2/3/4 finger er ready layout | **Shesh** |
+| 20 | Notun asol manush | Notun body, mukh, chul, dari, kapor, juta. Chokh, nak, kan, haat-paa asol manusher moto | **Shesh** |
+| 21 | Fashion | Lobby > Fashion: mukh, chul, dari, shirt/jacket, pant, juta, dastana, mask, choshma, tupi alada alada bodlano jay, rong ar design shoho. Coin diye kena jay, kapor shorire thik moto boshe | **Shesh** |
+| 22 | Nora-chora ar emote | Hata, dour, bosha, shoya, lafano, landing thik. 23 ta emote shob obostha theke kaj kore (bosha, shoya, reload, dour) | **Shesh** |
+| 23 | Bag, vest, helmet | Vest er bhitor diye kapor ber hoy na, bag er mota fita, pant boot er bhitore dhoke | **Shesh** |
+| 24 | Asol gari | Jeep, off-roader, motorbike ar CNG notun kore, bhitor shoho (seat, steering, chaka, ayna). Bike er handle er shathe haat ghore | **Shesh** |
+| 25 | Asol ghora | Asol ghorar shorir, keshor, lej, jin, lagam. Hata, dulki ar gallop, mati te paa pichlay na | **Shesh** |
+| 26 | Phone er screen blink + test | Screen off/on howar moto jholkani bondho. PC ar phone e shob test | **Shesh** |
 
 ## Kothay ki ache
 
@@ -39,12 +46,12 @@ Niyom: ek bar e ek step. Protita step shesh e game khule khela jabe, tarpor pore
 - `js/world.js`: collision, terrain, gach
 - `js/worn.js`: purono bhab: dag, shyaola, moricha, dhula, achor (kom ba beshi korte `js/world.js` er `old` er number bodlan: peel ar rust joto choto, toto beshi)
 - `js/nature.js`: akash, megh, shurjo, pani, pakhi, rong er tone
-- `js/people.js`: 8 jon er dress er rong (`LOOKS`), vest, helmet ar bag er rong (`KIT`); body ar kapor er data `lib/people/` e (protita operator er alada file)
+- `js/people.js`: 8 jon er dress (`LOOKS`), vest, helmet ar bag er rong (`KIT`), `js/tailor.js`: shorir er upor kapor boshano, `js/wardrobe.js`: Fashion page. Body ar kapor er data `lib/wear/` e (protita kapor alada file)
 - `js/emotes.js`: shob emote ar nach, `lib/motion.data.js`: asol manusher movement er data
 - `js/keys.js`: keyboard er default key ar nije key bodlano
 - `css/fonts.css`: lekhar font, `CREDITS.txt`: onner banano jinish er nam ar licence (ei file ta muchben na)
 - `js/thumbs.js`: phone er joystick, button, aim help
-- `js/vehicles.js`: gari, CNG, bike, ghora r model, chalano, seat, dhakka, bisforon (speed ar HP `js/config.js` er `VEHICLES` e)
+- `js/vehicles.js`: gari, CNG, bike, ghora chalano, seat, dhakka, bisforon (speed ar HP `js/config.js` er `VEHICLES` e). Model: `lib/rides.data.js`, `lib/horse.data.js` (phone: `lib/horse.small.js`)
 - `js/fight.js`: tin wall, grenade, smoke, flash, guli r dag, bisforon
 - `js/drop.js`: Shuru Char (spawn island), biman, parachute, megh ar dhoa
 - `js/stage.js`: lobby ar jitar screen er 3D drishyo, atoshbaji, confetti

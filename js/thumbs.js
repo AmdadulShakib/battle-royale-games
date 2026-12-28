@@ -91,7 +91,7 @@ const Thumbs = {
   clear() { if (!this.el) return; this.T.clear(); this.f = this.r = 0; this.far = this.af = false; for (const n in this.b) this.b[n].classList.remove('hot'); this.place(); },
 
   down(e, h) {
-    const G = this.g, b = h || e.target.closest('button'), z = G.z, W = G.W / z, H = G.H / z, p = G.xy(e), t = { x: p[0], y: p[1] }; if (G.wh && !(h && h.dataset.e) && !(b && b.dataset.b === 'emote')) return G.wheel(false); this.T.set(e.pointerId, t); if (h) return this.tap(h, t);
+    const G = this.g, b = h || e.target.closest('button'), z = G.z, W = G.W / z, H = G.H / z, p = G.xy(e), t = { x: p[0], y: p[1] }; if (G.wh && !(h && (h.dataset.e || h.dataset.more)) && !(b && b.dataset.b === 'emote')) return G.wheel(false); this.T.set(e.pointerId, t); if (h) return this.tap(h, t);
     if (b) { t.b = b; t.k = b.dataset.k; t.look = this.B[b.dataset.b][3]; b.classList.add('hot'); this.key(t.k, true); return; } if (!G.player.alive) return G.next();
     const lt = this.home[0] < W / 2; if ((lt ? t.x < W * .38 : t.x > W * .62) && t.y > H * .34 && ![...this.T.values()].some(q => q.stick)) { const S = this.st, r = this.R, x = lt ? clamp(t.x, r + 14, W * .38) : clamp(t.x, W * .62, W - r - 14), y = Math.min(t.y, H - r - 12); t.stick = true; t.x = x; t.y = y; S.style.left = x + 'px'; S.style.top = y + 'px'; S.className = 'on'; G.cruise = false; this.push(t, e); } else t.look = 1;
   },
@@ -104,7 +104,7 @@ const Thumbs = {
   slow() { const G = this.g; return .0043 * Save.d.set.tsens * (this.tgt && Save.d.set.assist ? .62 : 1) / Math.pow(G.zoom || 1, .85); },
   // taps on the ordinary HUD: items on the ground, guns, medicine, map, hints
   tap(h, t) {
-    const G = this.g, p = G.player; if (h.dataset.e) return G.emote(+h.dataset.e); if (h.id === 'mini') { this.T.clear(); return G.press('KeyM'); } if (h.dataset.n !== undefined) { const i = G.ui.near[h.dataset.n]; if (i && p.fit) G.pick(i); return; } const k = h.dataset.k; if (h.closest('#guns') && h.classList.contains('on') && k !== 'KeyX') return G.press('KeyB'); if (h.closest('#prompt')) { t.k = k; this.key(k, true); } else { G.press(k); G.release(k); }
+    const G = this.g, p = G.player; if (h.dataset.more) return G.wh && G.more(1); if (h.dataset.e) return G.emote(+h.dataset.e); if (h.id === 'mini') { this.T.clear(); return G.press('KeyM'); } if (h.dataset.n !== undefined) { const i = G.ui.near[h.dataset.n]; if (i && p.fit) G.pick(i); return; } const k = h.dataset.k; if (h.closest('#guns') && h.classList.contains('on') && k !== 'KeyX') return G.press('KeyB'); if (h.closest('#prompt')) { t.k = k; this.key(k, true); } else { G.press(k); G.release(k); }
   },
   key(k, on) {
     const G = this.g, M = G.mouse, p = G.player; if (k === 'fire') { M.l = on; if (on) { G.click = true; if (!p.alive) G.next(); } } else if (k === 'aim') { if (on) M.r = !M.r; } else if (k === 'kind') { if (on && p.pickBomb()) Sound.click(); } else on ? G.press(k) : G.release(k);

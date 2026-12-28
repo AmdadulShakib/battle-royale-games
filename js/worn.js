@@ -43,7 +43,7 @@ const Worn = {
         if(vPt>11.5&&vPt<12.5||vPt>14.5){ vec2 tx=vMapUv*vec2(textureSize(map,0)), dx=dFdx(tx), dy=dFdy(tx); float lv=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy)))); diffuseColor.a=min(1.,diffuseColor.a*(1.+lv*.38)); } else diffuseColor.a=1.;`);
       if (far) return this.soft(s);
       // light that goes a little way through the skin: a soft warm edge between light and shade
-      s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'float nl0=dot(geometryNormal,directLight.direction); vec3 irradiance=(vPt<.5?clamp((nl0+vec3(.26,.09,.05))/vec3(1.26,1.09,1.05),0.,1.):vec3(dotNL))*directLight.color;'))
+      s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'float nl0=dot(geometryNormal,directLight.direction); vec3 irradiance=(vPt<.5?clamp((nl0+vec3(.26,.09,.05))/vec3(1.26,1.09,1.05),0.,1.):vec3(dotNL))*directLight.color;').replace('directSpecular += irradiance *', 'directSpecular += dotNL*directLight.color *'))
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vPt<.5?.58:vPt<5.5?.96:vPt<7.5?.72:vPt<11.5?.8:vPt<12.5?.55:vPt<14.5&&vPt>12.5?.14:.9;');
     };
     return this.on(m, 'person' + pat + (far ? 'far' : ''), `vec2 c=q*.01; float ao=vAo; vec3 dye=vDye;
@@ -53,7 +53,7 @@ const Worn = {
         ${pat === 3 ? 'vec2 g=c*16.; g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float r=length(f), a=atan(f.y,f.x), s=smoothstep(.03,.0,r-.20-.10*cos(a*4.))*smoothstep(.02,.05,r-.05); dye=mix(dye,uDye[2],s*.8);' : ''} }` : ''}
       if(vPt<.5){ dc*=dye; dc*=mix(vec3(.50,.30,.26),vec3(1.),ao); }
       else if(vPt<11.5){ dc*=dye; vec4 wa=texture2D(tW,c*1.15+.2); float lum=dot(dc,vec3(.3,.59,.11)); dc=mix(dc,vec3(lum)*vec3(1.05,1.,.92),.10); dc*=.90+.20*wa.g; dc*=.34+.66*ao; dc=mix(dc,vec3(.165,.132,.092),(.03+.10*smoothstep(.5,.8,wa.r))+.22*(1.-smoothstep(2.,30.,vWp.z))); }
-      else if(vPt<12.5||vPt>14.5){ dc*=dye*(.30+.70*ao); }`);
+      else if(vPt<12.5) dc*=dye*(.30+.70*ao); else if(vPt>14.5) dc=dye*.2; else dc*=vPt<13.5?.62:.35+.65*ao;`);
   },
   // Bags, helmets and vests: the same space, cloth painted grey, stains and dust of the road
   folk(m, o) {

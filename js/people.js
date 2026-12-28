@@ -5,14 +5,14 @@
 
 // who the operators are when nobody has dressed them yet. tone = skin, hc = hair
 const CAST = {
-  rudro:   { sex: 'M', body: 'ma', face: 'm1', hair: 'short2', beard: '', brow: 'brow1', tone: '#b98360', hc: '#1c1411' },
-  shefali: { sex: 'F', body: 'fa', face: 'f1', hair: 'braid', beard: '', brow: 'brow5', tone: '#c9966f', hc: '#1f1512' },
-  mizan:   { sex: 'M', body: 'mb', face: 'm3', hair: 'short3', beard: 'mous', brow: 'brow2', tone: '#a5714e', hc: '#2a211c' },
-  tara:    { sex: 'F', body: 'fa', face: 'f2', hair: 'pony', beard: '', brow: 'brow6', tone: '#c08a64', hc: '#2a1a12' },
-  nishi:   { sex: 'F', body: 'fa', face: 'f3', hair: 'bob', beard: '', brow: 'brow7', tone: '#d3a17c', hc: '#15121a' },
-  borhan:  { sex: 'M', body: 'mc', face: 'm4', hair: 'short1', beard: 'full', brow: 'brow3', tone: '#8d5b3e', hc: '#16110f' },
-  joya:    { sex: 'F', body: 'fb', face: 'f5', hair: 'bun', beard: '', brow: 'brow8', tone: '#b57e59', hc: '#241712' },
-  kabir:   { sex: 'M', body: 'ma', face: 'm5', hair: 'short4', beard: '', brow: 'brow9', tone: '#c4926d', hc: '#1a1513' },
+  rudro:   { sex: 'M', body: 'ma', face: 'm1', hair: 'grump', beard: '', brow: 'brow1', tone: '#a8714d', hc: '#1c1411' },
+  shefali: { sex: 'F', body: 'fa', face: 'f1', hair: 'keylth', beard: '', brow: 'brow5', tone: '#b9825b', hc: '#1f1512' },
+  mizan:   { sex: 'M', body: 'mb', face: 'm3', hair: 'short1', beard: 'mous', brow: 'brow2', tone: '#935f40', hc: '#2a211c' },
+  tara:    { sex: 'F', body: 'fa', face: 'f2', hair: 'pony', beard: '', brow: 'brow8', tone: '#b27a55', hc: '#2a1a12' },
+  nishi:   { sex: 'F', body: 'fa', face: 'f3', hair: 'bangs', beard: '', brow: 'brow5', tone: '#c08c68', hc: '#15121a' },
+  borhan:  { sex: 'M', body: 'mc', face: 'm4', hair: 'short4', beard: 'boxed', brow: 'brow3', tone: '#744831', hc: '#16110f' },
+  joya:    { sex: 'F', body: 'fb', face: 'f5', hair: 'lara', beard: '', brow: 'brow8', tone: '#a06a48', hc: '#241712' },
+  kabir:   { sex: 'M', body: 'ma', face: 'm5', hair: 'maxw', beard: '', brow: 'brow3', tone: '#b27e59', hc: '#1a1513' },
 };
 // Three outfits for every operator: the pieces, then the colours (see PART), pat = printed pattern
 const LOOKS = {
@@ -41,7 +41,8 @@ const Folk = {
   // bots: the pieces of the first outfit in the colours of any
   bot(op, look) { const a = this.spec(op), l = LOOKS[op][look]; return { ...a, pat: l.pat, c: l.c }; },
   // the player's own style: an outfit with whatever was changed in the wardrobe
-  mine(op) { const o = this.spec(op, Save.d.look[op] || 0), m = (Save.d.style || {})[op]; return m ? { ...o, ...m, c: { ...o.c, ...m.c } } : o; },
+  // look = another outfit on the same person (face and hair stay)
+  mine(op, look) { const o = this.spec(op, look ?? Save.d.look[op] ?? 0), m = { ...(Save.d.style || {})[op] }; for (const k in m) if (look !== undefined && !BODY_KEYS.includes(k) || PIECES.includes(k) && k !== 'brow' && m[k] && !WEAR[m[k]] || k === 'face' && !WEAR['f-' + m[k]] || k === 'body' && !WEAR['b-' + m[k]]) delete m[k]; return Object.keys(m).length ? { ...o, ...m, c: { ...o.c, ...m.c } } : o; },
   files(s) { const L = ['core', 'bits', 'b-' + s.body, 'f-' + s.face, 's-' + WEAR['f-' + s.face].skin, 'vest' + s.sex]; for (const k of ['hair', 'beard', 'top', 'pants', 'shoes', 'gloves', 'mask', 'glasses', 'hat']) if (s[k] && !(k === 'pants' && (WEAR[s.top] || {}).full)) L.push(s[k]); return L; },
   has(s) { return this.files(typeof s === 'string' ? this.spec(s) : s).every(f => this.ok[f]); },
   // one file with its pictures; unpacked pictures wait in Load.D['p.…']
@@ -93,7 +94,7 @@ const Folk = {
   cloth(map, dye, o) { const small = Thumbs.small, m = new THREE.MeshStandardMaterial({ map, roughness: .94, metalness: 0, envMapIntensity: .85, side: THREE.DoubleSide }); if (!small) { m.bumpMap = map; m.bumpScale = o.bump || .9; } const w = { dye, unit: o.unit || .01, kit: o.kit || 0 }; m.userData.far = () => m.userData.f || (m.userData.f = Worn.folk(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide }), { ...w, far: 1 })); return Worn.folk(m, w); },
   // kind = vest, helm or pack; lying = on the ground, in metres
   kitMat(kind, lv, lying, sex = 'M') {
-    const k = kind + lv + (lying ? 'l' : '') + (kind === 'vest' ? sex : ''), c = KIT[kind][lv], d = kind === 'helm' ? '#1d1d1b' : kind === 'vest' ? '#' + new THREE.Color(c).multiplyScalar(.8).getHexString() : '#2b2a24'; if (this.mats[k]) return this.mats[k]; let map = this.pics.kit; if (kind === 'vest') { map = this.pics['vest' + sex]; if (!map) { map = this.pics['vest' + sex] = new THREE.Texture(Load.D['p.vest' + sex].p); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true; } }
+    const k = kind + lv + (lying ? 'l' : '') + (kind === 'vest' ? sex : ''), c = KIT[kind][lv], d = kind === 'helm' ? '#1d1d1b' : kind === 'vest' ? '#' + new THREE.Color(c).multiplyScalar(.8).getHexString() : '#2b2a24'; if (this.mats[k]) return this.mats[k]; let map = this.pics.kit; if (kind === 'vest') { map = this.pics['vest' + sex]; if (!map) { map = this.pics['vest' + sex] = new THREE.CanvasTexture((() => { const im = Load.D['p.vest' + sex].p, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalAlpha = .8; g.globalCompositeOperation = 'lighten'; g.fillStyle = '#5c5c58'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'darken'; g.fillStyle = '#9a9a92'; g.fillRect(0, 0, c.width, c.height); return c; })()); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true; } }
     return this.mats[k] = this.cloth(map, this.gearDye({ top: c, two: d, leg: c, boot: c, trim: '#4a4434' }), { unit: lying ? 1 : .01, kit: kind === 'helm' ? 2 : 1, bump: kind === 'helm' ? .35 : .9 });
   },
   // the same piece lying on the ground or in a menu picture: metres, y up, standing on 0
