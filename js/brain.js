@@ -16,9 +16,10 @@ class Brain {
     if (G.time > this.feelT) { this.feelT = G.time + .16 + rnd(.06); this.det = 0; const L = Math.min(2.1, d); if (this.blocked(ang, L)) { const V = d > 2.5 && G.time > (this.hopT || 0) && a.ledge(dx / d, dz / d, 1.4, 2.1); if (V && V.over && V.top - V.y < 2 && Math.abs(V.y - groundH(V.x, V.z)) < 1) { this.hop = G.time + 1.1; this.hopT = G.time + 3; } else for (const o of [.55, 1.05, 1.6, -.55, -1.05, -1.6, 2.3, -2.3]) if (!this.blocked(ang + o * this.side)) { this.det = o * this.side; if (o < 0) this.side *= -1; this.feelT += .22; break; } } }
     if (G.time - this.lastT > 1) { if (this.lastP && Math.hypot(p.x - this.lastP.x, p.z - this.lastP.z) < .9) { this.stuck++; this.side *= -1; a.jump(); this.det = this.side * rnd(1.2, 2.4); this.feelT = G.time + .7; if (this.stuck > 3) { if (this.item) { this.skip.add(this.item); this.item = null; } this.goal = null; this.stuck = 0; } } else this.stuck = Math.max(0, this.stuck - 1); this.lastP = p.clone(); this.lastT = G.time; }
     if (this.hop > G.time) { this.det = 0; a.mv.x = dx / d; a.mv.z = dz / d; if (a.climb(1.4)) { this.hop = 0; return false; } } if (sprint && G.time - a.lastHit < 1 && Math.random() < this.dt * .7) a.startSlide();
-    ang += this.det; a.mv.x = -Math.sin(ang); a.mv.z = -Math.cos(ang); a.sprint = !!sprint; if (!this.los) this.look(ang, 0, 7); return false;
+    ang += this.det; a.mv.x = -Math.sin(ang); a.mv.z = -Math.cos(ang); a.sprint = !!sprint; if (!this.los) this.look(ang, 0, 4.5); return false;
   }
-  look(yaw, pitch, rate) { const a = this.a, m = rate * this.dt; a.yaw += clamp(angDiff(yaw, a.yaw), -m, m); a.pitch += clamp(pitch - a.pitch, -m, m); }
+  // turning starts and ends softly, like a head and not like a door
+  look(yaw, pitch, rate) { const a = this.a, dt = this.dt, e = 1 - Math.exp(-dt * rate * 1.7), d = angDiff(yaw, a.yaw), want = clamp(d * e / dt, -rate, rate); this.wy = lerp(this.wy || 0, want, 1 - Math.exp(-dt * 16)); const s = this.wy * dt; a.yaw += Math.abs(d) < .004 ? d : s; a.pitch += clamp((pitch - a.pitch) * e, -rate * dt, rate * dt); }
 
   scan() {
     const a = this.a, G = a.game, p = a.pos, g = a.gun; if (a.blind > .5) return null; const view = g && a.stat(g).zoom >= 3 ? 165 : g ? 105 : 40, c = [];
@@ -50,7 +51,7 @@ class Brain {
     if (G.phase === 'warmup') return this.idle(dt);
     if (a.state === 'knocked') { const m = a.mates().filter(x => x.fit).sort((x, y) => x.pos.distanceTo(p) - y.pos.distanceTo(p))[0]; if (m && m.pos.distanceTo(p) > 1.8 && !(a.reviver)) this.go(m.pos.x, m.pos.z); return; }
     if ((this.think -= dt) <= 0) { this.think = rnd(.2, .36); this.decide(); } if (a.veh) return this.riding(dt);
-    const Z = G.zone, now = G.time, out = Z.outside(p.x, p.z), dn = Math.hypot(p.x - Z.nx, p.z - Z.nz), away = Z.on && dn > Z.nr * .92, rush = out || (away && (Z.state === 'close' ? Math.hypot(p.x - Z.x, p.z - Z.z) > Z.r - 25 : Z.t < dn / 5 + 6)); a.crouch = false; if (this.dodge(dt)) return;
+    const Z = G.zone, now = G.time, out = Z.outside(p.x, p.z), dn = Math.hypot(p.x - Z.nx, p.z - Z.nz), away = Z.on && dn > Z.nr * .92, rush = out || (away && (Z.state === 'close' ? Math.hypot(p.x - Z.x, p.z - Z.z) > Z.r - 25 : Z.t < dn / 4.2 + 8)); a.crouch = false; if (this.dodge(dt)) return;
     if (this.foe && this.foe.alive && now - this.seen < 5 && !(out && (!this.los || a.hp < 100))) return this.fight(rush);
     const calm = now - a.lastHit > 2.5, m = G.squadMode && calm && a.mates().find(x => x.state === 'knocked' && x.alive && x.pos.distanceTo(p) < 60);
     if (m && !out) { if (m.pos.distanceTo(p) < 1.9) { if (a.inv.smoke && now - m.lastHit < 12 && !m.revT && !G.fx.fogAt(p)) { a.pitch = -.7; a.throwNade(.25, 'smoke'); a.pitch = 0; } a.revive(m, dt); return; } if (!m.reviver || m.reviver === a) { this.go(m.pos.x, m.pos.z, true); return; } }
@@ -112,7 +113,7 @@ class Brain {
     const slow = !D.auto && D.cls !== 'Shotgun'; if (this.los && d > 12 && !a.veh && (slow ? now > this.react - .5 : this.burst > 0)) a.ads = true;
     if (this.los && now > this.react && a.cd <= 0 && !(slow && a.ads && a.aimK < .9) && Math.abs(angDiff(yaw, a.yaw)) < .12) {
       if (this.burst <= 0 && now > (this.rest || 0)) { this.burst = D.auto ? (d < 15 ? 12 : d < 40 ? 6 : 3) + (rnd(3) | 0) : D.cls === 'Shotgun' ? 2 : 1; this.aimHead = Math.random() < this.k * .35; }
-      if (this.burst > 0) { const mv = f.speed > 4 ? 1.35 : 1, e = lerp(.066, .027, this.k) * (.45 + this.err * .8) * mv * (d < 8 ? 1.7 : 1) * (D.cls === 'Sniper' || D.cls === 'Marksman' ? .55 : 1) * (f.isPlayer ? 1.18 : 1), v = V3(dx, hy - ey, dz).normalize(); if (a.shoot(V3(p.x, ey, p.z), v, e)) { this.burst--; if (this.burst <= 0) this.rest = now + (D.auto ? rnd(.35, .95) : D.cls === 'Shotgun' ? .3 : rnd(.35, .9)) * lerp(1.5, .9, this.k); } }
+      if (this.burst > 0) { const mv = f.speed > 3.2 ? 1.35 : 1, e = lerp(.066, .027, this.k) * (.45 + this.err * .8) * mv * (d < 8 ? 1.7 : 1) * (D.cls === 'Sniper' || D.cls === 'Marksman' ? .55 : 1) * (f.isPlayer ? 1.18 : 1), v = V3(dx, hy - ey, dz).normalize(); if (a.shoot(V3(p.x, ey, p.z), v, e)) { this.burst--; if (this.burst <= 0) this.rest = now + (D.auto ? rnd(.35, .95) : D.cls === 'Shotgun' ? .3 : rnd(.35, .9)) * lerp(1.5, .9, this.k); } }
     }
     if (g.mag < 1) a.startReload();
   }
@@ -133,8 +134,8 @@ class Brain {
     if (hot && a.hp < 135 && a.inv.wall && this.los && d > 5 && Math.random() < dt * (2 + this.k * 3.5)) { a.yaw = yaw; a.placeWall(); this.hide = now + 6; } if (hot && (a.op === 'borhan' || a.op === 'rudro')) a.skill(); if (a.hp < 100 && a.op === 'shefali') a.skill();
     if (this.hide > now && a.hp < 140 && !this.los && !a.use) { if (a.inv.med) a.startUse('med'); else if (a.inv.band) a.startUse('band'); } if (a.use) { a.crouch = true; return; }
     this.shootAt(f, dx, dz, d); const hid = !this.los && now - this.seen > .8 && now - this.seen < 5 && d > 10 && d < 30; if (hid && a.inv.nade && Math.random() < dt * 2.2) this.lob('nade', yaw, d); else if (hid && a.inv.flash && this.k > .35 && Math.random() < dt * 1.6) this.lob('flash', yaw, d - 2); else if (hot && this.los && a.hp < 95 && a.inv.smoke && d > 12 && Math.random() < dt * 3) this.lob('smoke', yaw, 6);
-    if ((this.strafeT -= dt) <= 0) { this.strafeT = rnd(.5, 1.5); this.strafe = Math.random() < .5 ? -1 : 1; this.duck = Math.random() < .28 && d > 14; this.flat = d > 45 && this.los && !hot && Math.random() < .3; if (Math.random() < this.k * .3 && d < 28) a.jump(); }
+    if ((this.strafeT -= dt) <= 0) { this.strafeT = rnd(1.1, 2.9); this.strafe = Math.random() < .22 && d > 9 ? 0 : (this.strafe || this.side) * (Math.random() < .7 ? -1 : 1); this.duck = Math.random() < .28 && d > 14; this.flat = d > 45 && this.los && !hot && Math.random() < .3; if (Math.random() < this.k * .14 && d < 18) a.jump(); }
     const ideal = { Shotgun: 7, SMG: 14, Pistol: 14, Assault: 30, LMG: 34, Marksman: 65, Sniper: 85 }[D.cls], fx = dx / (d || 1), fz = dz / (d || 1), fwd = !this.los ? .9 : d > ideal * 1.3 ? .8 : d < ideal * .55 ? -.6 : 0; let mx = fx * fwd - fz * this.strafe * .8, mz = fz * fwd + fx * this.strafe * .8;
-    if (rush) { const Z = G.zone, q = Math.hypot(Z.nx - p.x, Z.nz - p.z) || 1; mx = (Z.nx - p.x) / q; mz = (Z.nz - p.z) / q; } if (this.flat && !rush && this.los && d > 30) { this.lay = true; return; } a.crouch = this.duck && !rush && this.los; const an = Math.atan2(-mx, -mz); if (now > (this.wT || 0)) { this.wT = now + .2; this.wall = this.blocked(an, 1.2); if (this.wall) this.strafe *= -1; } if (!this.wall) { a.mv.x = mx; a.mv.z = mz; } else if (!this.los) this.go(T.x, T.z, false);
+    if (rush) { const Z = G.zone, q = Math.hypot(Z.nx - p.x, Z.nz - p.z) || 1; mx = (Z.nx - p.x) / q; mz = (Z.nz - p.z) / q; } if (this.flat && !rush && this.los && d > 30) { this.lay = true; return; } a.crouch = this.duck && !rush && this.los; const an = Math.atan2(-mx, -mz); if (now > (this.wT || 0)) { this.wT = now + .2; this.wall = this.blocked(an, 1.2); if (this.wall) this.strafe *= -1; } const q = this.fm || (this.fm = { x: 0, z: 0, t: 0 }); if (now - q.t > .3) { q.x = mx; q.z = mz; } q.t = now; const e = 1 - Math.exp(-dt * 4.5); q.x = lerp(q.x, mx, e); q.z = lerp(q.z, mz, e); if (!this.wall) { a.mv.x = q.x; a.mv.z = q.z; } else if (!this.los) this.go(T.x, T.z, false);
   }
 }

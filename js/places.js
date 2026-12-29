@@ -56,7 +56,7 @@ Object.assign(World.prototype, {
         let best = 1e9, w = null; for (const i of [-1, 1]) for (const j of [-1, 1]) { const u = i * (X + 1), v = j * (Z + 1), d = Math.hypot(u - lx, v - lz); if (cut(lx, lz, u, v, -.05) || d < .7) continue; const l = d + Math.hypot(gx - u, gz - v); if (l < best) { best = l; w = at(u, v, false, true); } } if (w) return w; continue;
       }
       const door = (u, v, wx, k) => wx ? (Math.abs(lz - v) < .4 && k * (lx - u) > -1.1 ? at(u + k * .9, v, true) : at(u - k * .8, v)) : Math.abs(lx - u) < .35 && k * (lz - v) > -1.3 ? at(u, v + k * .95, true) : at(u, v - k * .95), hs = f => hash2(Math.round(b.x * 3) + f * 7, Math.round(b.z * 3) + f * 13) > .5;
-      const g = Math.floor(r), k = r - g, col = g => (g % 2 ? sx : X - L) + L / 2; if (lx > sx && k > .1 && k < .92 && g >= 0 && g < b.fl) return at(col(g), g % 2 ? E : -E, true); const f = Math.round(r);
+      const g = Math.floor(r), k = r - g, col = g => (g % 2 ? sx : X - L) + L / 2; if (lx > sx && r > .05 && Math.abs(lz) < Z - 1.9) { let n = g; if (Math.abs(n % 2) !== (lx > X - L ? 0 : 1)) n += k > .5 ? 1 : -1; if (n >= 0 && n < b.fl) return at(col(n), n % 2 ? E : -E, true); } /* on a flight, right up to its first and last step */ const f = Math.round(r);
       if (f < 1) {
         const nb = Math.max(1, Math.round(mw / 3.3)), bx = i => -X + (i + .5) * mw / nb, front = bx(nb >> 1) + (mw > 9 && nb % 2 ? .5 : 0); if (lx > sx - .1) return at(sx - .9, (lz > 0 ? 1 : -1) * D, true);
         if (mw > 9) return lx < xm ? door(bx(0), -Z, false, -1) : b.d > 12 && lz < 0 ? door(sx - 1.6, 0, false, 1) : door(front, Z, false, 1); return lz > 0 ? door(front, Z, false, 1) : door(bx(0), -Z, false, -1);

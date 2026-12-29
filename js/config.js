@@ -5,14 +5,14 @@ const CFG = {
   MAX_HP: 200, MAX_EN: 200,
   WARMUP: 24, PLANE_ALT: 270, PLANE_SPEED: 33, PLANE_HALF: 790,
   SKY_FALL: 26, SKY_DIVE: 52, SKY_STEER: 34, CHUTE_OPEN: 78, CHUTE_FALL: 8.5, CHUTE_DIVE: 14, CHUTE_STEER: 16, ZIP: 24, // falling: slow glide, head-first dive, sideways speed
-  GRAVITY: -22, JUMP: 7.6, WALK: 4.4, SPRINT: 6.9, CROUCH: 2.4, PRONE: 1.2, ADS: 2.9, KNOCKED: 1.0,
-  SLIDE: 9.6, SLIDE_T: .85, SLIDE_CD: 1.1, CLIMB: 2.4, GRAB: 1.55, // slide speed and seconds; highest ledge reached from the ground and in mid jump
+  GRAVITY: -22, JUMP: 6.6, WALK: 3.5, SPRINT: 5.5, CROUCH: 1.8, PRONE: .9, ADS: 2.2, KNOCKED: .8,
+  SLIDE: 7.6, SLIDE_T: .9, SLIDE_CD: 1.1, CLIMB: 2.4, GRAB: 1.55, // slide speed and seconds; highest ledge reached from the ground and in mid jump
   RADIUS: 0.38, REVIVE: 5, BLEED: 40,
   WALL_HP: 460, FOV: 62,
   ZONE: [ // seconds to wait, seconds to close, final radius, damage per second
-    { wait: 100, shrink: 65, r: 420, dps: 2 }, { wait: 70, shrink: 55, r: 240, dps: 4 },
-    { wait: 50, shrink: 45, r: 125, dps: 8 }, { wait: 36, shrink: 35, r: 55, dps: 13 },
-    { wait: 25, shrink: 28, r: 16, dps: 20 }, { wait: 12, shrink: 25, r: 0.5, dps: 30 },
+    { wait: 115, shrink: 85, r: 420, dps: 2 }, { wait: 80, shrink: 68, r: 240, dps: 4 },
+    { wait: 55, shrink: 55, r: 125, dps: 8 }, { wait: 40, shrink: 42, r: 55, dps: 13 },
+    { wait: 27, shrink: 32, r: 16, dps: 20 }, { wait: 12, shrink: 28, r: 0.5, dps: 30 },
   ],
   ZONE_START: 860, ZONE_EDGE: 705, // the storm waits out at sea, then closes in from the coast
   DROPS: [95, 190, 290, 380],

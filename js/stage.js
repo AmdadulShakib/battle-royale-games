@@ -50,12 +50,25 @@ class Ghat {
   }
 }
 
+// The squad in the lobby: three places beside the player. An empty one is filled by a random soldier when the match starts.
+const Team = {
+  list() {
+    const s = Save.d, ok = m => m === null || m && OPERATORS[m.op] && typeof m.name === 'string'; if (!Array.isArray(s.team) || s.team.length !== 3 || !s.team.every(ok)) { s.team = [null, null, null]; for (let i = 0; i < 3; i++) this.add(null, i); }
+    s.team.forEach((m, i) => { if (m && (m.op === s.op || s.team.findIndex(o => o && o.op === m.op) < i)) m.op = this.free()[0]; }); return s.team;
+  },
+  free() { const s = Save.d; return OP_IDS.filter(o => o !== s.op && !s.team.some(m => m && m.op === o)); },
+  // op = who (nobody given: anyone who is not here yet); false when the squad is full
+  add(op, i = Save.d.team.indexOf(null)) { const T = Save.d.team, F = this.free(); if (i < 0) return false; op = F.includes(op) ? op : F[0]; T[i] = { op, name: pick(BOT_NAMES.filter(n => !T.some(m => m && m.name === n))) }; return true; },
+  drop(i) { Save.d.team[i] = null; },
+};
+// what everybody does now and then when the hands are empty
+const SIGN = { rudro: 'salute', shefali: 'hi', mizan: 'laugh', tara: 'swing', nishi: 'hands', borhan: 'twist', joya: 'heart', kabir: 'bow' };
 // The people on the stage: the lobby squad, and the winners with fireworks and confetti.
 class Stage {
   constructor(game) { this.g = game; this.rigs = []; this.pals = []; this.x = START.x; this.z = START.z + 13; this.spin = 0; this.t = 0; this.party = new Party(game.scene); this.y = Col.ground(this.x, this.z, START.y + .6); this.ghat = new Ghat(game, this.x, this.y, this.z); }
   draw(R, S, C) { this.ghat.draw(R, S, C, [...this.rigs.map(r => r.rig.root), this.gun, this.pet && this.pet.root, ...this.pals.map(p => p.root), this.party.pts, this.party.bits]); }
   // the soldiers in front show an emote; a dance is for everybody
-  play(id, quiet) { const e = EMOTES[id]; this.rigs.forEach((r, i) => { if (!r.veh && (!i || e.beat && !quiet)) r.emo = { id, t: -i * .12, n: 0, quiet }; }); if (e.say && !quiet) Sound.mood(e.say); this.next = this.t + 14; }
+  play(id, quiet) { const e = EMOTES[id]; this.rigs.forEach((r, i) => { if (!r.veh && (!i || e.beat && !quiet)) r.emo = { id, t: -i * .12, n: 0, quiet }; }); if (e.say && !quiet) Sound.mood(e.say); for (const r of this.rigs) r.next = this.t + 14; }
   // the friend beside the player, or the one looked at on the pet page
   friends(on) {
     const G = this.g, L = on ? matePets() : []; if (this.pals.map(p => p.id).join() !== L.join()) { for (const p of this.pals) p.dispose(); this.pals = []; const n = this.palN = (this.palN || 0) + 1; if (!L.length) return; const go = () => { if (n !== this.palN) return; this.pals = L.map((id, i) => { const p = new Pet(G.scene, id, i === 1 ? 1 : 0, [6, 5, 4][G.tier]); p.root.scale.setScalar(PET_SIZE); p.next = rnd(5, 16); return p; }); }; L.every(i => Pets.has(i)) ? go() : Promise.all(L.map(i => Pets.need(i))).then(go).catch(() => { }); }
@@ -67,25 +80,26 @@ class Stage {
   clear() { for (const r of this.rigs) r.rig.dispose(); this.rigs = []; if (this.gun) { this.g.scene.remove(this.gun); this.gun = null; } this.party.stop(); }
   // people: [operator, gun on the back, name]. They stand in a wedge.
   set() {
-    const G = this.g, s = Save.d, res = G.phase === 'over' && G.res, team = G.ui.tab === 'play' && s.mode === 'squad', ops = team ? [s.op, ...OP_IDS.filter(o => o !== s.op).slice(0, 3)] : [G.ui.look], own = o => G.ui.tab === 'style' ? Wardrobe.spec(o) : G.ui.tab === 'ops' && G.ui.dress !== undefined ? Folk.mine(o, G.ui.dress) : Folk.mine(o), miss = G.ui.tab === 'pets' ? [] : ops.map((o, i) => i ? Folk.spec(o) : own(o)).filter(o => !Folk.has(o));
+    const G = this.g, s = Save.d, res = G.phase === 'over' && G.res, team = G.ui.tab === 'play' && s.mode === 'squad', mates = team ? Team.list() : [], ops = team ? [s.op, ...mates.map(m => m && m.op)] : [G.ui.look], own = o => G.ui.tab === 'style' ? Wardrobe.spec(o) : G.ui.tab === 'ops' && G.ui.dress !== undefined ? Folk.mine(o, G.ui.dress) : Folk.mine(o), miss = G.ui.tab === 'pets' ? [] : ops.map((o, i) => o && (i ? Folk.spec(o) : own(o))).filter(o => o && !Folk.has(o));
     // somebody whose files are still on the way: the old picture stays until they are here
-    if (!res && miss.length) { Promise.all(miss.map(o => Folk.need(o))).then(() => G.stage()).catch(() => { }); return; } this.clear(); this.mate(); this.friends(res ? res.team.length > 1 : team); if (G.ui.tab !== 'style') this.spin = 0; if (G.ui.tab === 'pets' && !res) return; const y = this.y, GUN = ['baaj', 'dhol', 'machranga', 'jhinuk'], add = (op, i, at, name, o = {}) => { const r = new Rig(op, G.scene, o.look ?? (i ? Folk.spec(op) : own(op))); if (!i) r.skinOf = id => (s.skins || {})[id] || 0; r.setGun({ id: i ? GUN[i] : s.fav, att: i === 2 ? {} : { scope: 'dot' } }, i ? null : { id: 'shokun' }); r.setGear(i ? 1 : 2, 0, 1 + i % 2); if (G.ui.tab === 'style') { r.setGun(null, null); r.setGear(0, 0, 0); r.gunMesh.visible = false; r.pack.visible = r.strap.visible = false; } this.rigs.push({ rig: r, name, op, at: { x: this.x + at[0], y, z: this.z + at[1], yaw: Math.PI + at[2] }, ...o }); };
+    if (!res && miss.length) { Promise.all(miss.map(o => Folk.need(o))).then(() => G.stage()).catch(() => { }); return; } this.clear(); this.mate(); this.friends(res ? res.team.length > 1 : team); if (G.ui.tab !== 'style') this.spin = 0; if (G.ui.tab === 'pets' && !res) return; const y = this.y, GUN = ['baaj', 'dhol', 'machranga', 'jhinuk'], add = (op, i, at, name, o = {}) => { const r = new Rig(op, G.scene, o.look ?? (i ? Folk.spec(op) : own(op))); if (!i) r.skinOf = id => (s.skins || {})[id] || 0; const free = !res && (i ? i !== 2 : s.nogun || G.ui.tab === 'ops'), arm = { id: i ? GUN[i] : s.fav, att: i === 2 ? {} : { scope: 'dot' } }; if (free) r.setGun(null, G.ui.tab === 'ops' ? null : arm, true); else r.setGun(arm, i ? null : { id: s.fav === 'shokun' ? 'baaj' : 'shokun' }); r.setGear(i ? 1 : 2, 0, 1 + i % 2); if (G.ui.tab === 'style') { r.setGun(null, null, true); r.setGear(0, 0, 0); r.pack.visible = r.strap.visible = false; } r.still = [.4, 1.5, 2.6, 3.5][i]; this.rigs.push({ rig: r, name, op, slot: i, free, next: this.t + (G.ui.tab === 'ops' ? 1.4 : 4 + i * 3.5 + rnd(2)), at: { x: this.x + at[0], y, z: this.z + at[1], yaw: Math.PI + at[2] }, ...o }); };
     if (!Garage.ok) Garage.load().then(() => G.stage()).catch(() => { });
     if (res) { const T = res.team, n = T.length, P = [[0, 0, .1], [-1.25, -.45, .22], [1.25, -.45, -.2], [2.45, -.9, -.3]]; T.forEach((m, i) => add(m.op, i, P[i], m.name, { dance: res.win ? ['desi', 'twist', 'hands', 'swing'][i % 4] : null, look: m.look })); if (res.win) this.party.start(this.x, y, this.z); return; }
     if (G.ui.tab === 'arms') { const g = this.gun = new THREE.Mesh(Models.gun(G.ui.gsel, G.ui.gatt).geo, Models.skin(G.ui.gskin)), b = g.geometry.boundingBox, l = b.max.z - b.min.z; g.castShadow = true; g.scale.setScalar(Math.min(2.8, 1.62 / l)); g.geometry.computeBoundingSphere(); this.mid = (b.max.z + b.min.z) / 2; g.rotation.order = 'YXZ'; G.scene.add(g); return; }
-    ops.forEach((o, i) => add(o, i, [[0, 0, .1], [-1.12, -.4, .2], [1.2, -.4, -.12], [-2.2, -.75, .28]][i], i ? OPERATORS[o].name : s.name));
+    ops.forEach((o, i) => o && add(o, i, SPOTS[i], i ? mates[i - 1].name : s.name));
   }
   update(dt) {
     this.t += dt; const C = this.g.camera.position, g = this.gun; if (g) { const a = -Math.PI / 2 + this.spin + Math.sin(this.t * .5) * .16; g.rotation.set(.0, a, 0); g.position.set(this.x - Math.sin(a) * this.mid * g.scale.x, this.y + 1.22 + Math.sin(this.t * 1.1) * .018, this.z - Math.cos(a) * this.mid * g.scale.x); } for (const v of this.g.rides.list) v.lod(C, 1);
-    if (this.t > (this.next || (this.next = this.t + 8)) && this.g.phase === 'lobby' && this.rigs.length) { const L = this.rigs.filter(r => !r.veh && !r.emo), r = L.length && pick(L); this.next = this.t + rnd(7, 13); if (r && this.g.ui.tab !== 'emotes' && this.g.ui.tab !== 'style') r.emo = { id: pick(['hi', 'clap', 'okay', 'laugh', 'salute', 'heart', 'come', 'right']), t: 0, n: 0, quiet: 1 }; }
+    // empty hands: now and then everybody does the move that belongs to them. With a gun in the hands they stand still
+    if (this.g.phase === 'lobby' && (this.g.ui.tab === 'play' || this.g.ui.tab === 'ops')) for (const r of this.rigs) if (r.free && !r.emo && this.t > r.next) { r.emo = { id: SIGN[r.op] || 'hi', t: 0, n: 0, quiet: 1 }; r.next = this.t + Emote.len(r.emo.id) + rnd(9, 15); }
     const p = this.pet; if (p) { if (!p.do && (p.next -= dt) < 0) { p.next = p.page ? rnd(5, 9) : rnd(8, 15); p.act(pick(PETS[p.id].acts)); if (!p.page) p.do.said = 1; } const w = this.g.phase === 'over', at = p.page ? [0, 0, Math.PI - .62 + this.spin] : w ? [.64, .42, Math.PI - .2] : [.56, .3, Math.PI - .2]; p.update(dt, { x: this.x + at[0], y: this.y, z: this.z + at[1], yaw: at[2], speed: 0 }); }
     // every teammate has a friend at the left hand, clear of the next soldier
-    this.pals.forEach((p, i) => { const r = this.rigs[i + 1]; p.root.visible = !!r; if (!r) return; if (!p.do && (p.next -= dt) < 0) { p.next = rnd(9, 18); p.act(pick(PETS[p.id].acts)); p.do.said = 1; } p.update(dt, { x: r.at.x + .54, y: r.at.y, z: r.at.z + .26, yaw: Math.PI - .15, speed: 0 }); });
+    this.pals.forEach((p, i) => { const r = this.rigs.find(r => r.slot === i + 1); p.root.visible = !!r; if (!r) return; if (!p.do && (p.next -= dt) < 0) { p.next = rnd(9, 18); p.act(pick(PETS[p.id].acts)); p.do.said = 1; } p.update(dt, { x: r.at.x + .54, y: r.at.y, z: r.at.z + .26, yaw: Math.PI - .15, speed: 0 }); });
     this.rigs.forEach((r, i) => { if (r.dance && !r.emo && this.t > .8) r.emo = { id: r.dance, t: 0, n: 0, quiet: i > 0 }; const E = r.emo, e = E && EMOTES[E.id]; if (E && (E.t += dt) >= Emote.len(E.id)) r.emo = null; else if (E && e.beat && !E.quiet && !i && E.t < Emote.len(E.id) - .3) while (E.n * Sound.BEAT[e.beat] < E.t + .05) { Sound.groove(e.beat, E.n, null, Math.max(0, E.n * Sound.BEAT[e.beat] - E.t)); E.n++; }
       const yaw = r.veh ? r.veh.yaw : r.at.yaw + (i ? 0 : this.spin); r.rig.update(dt, { ...r.at, yaw, pitch: -.32, speed: 0, moveYaw: yaw, state: r.veh ? 'veh' : 'ground', veh: r.veh, seat: 0, grounded: true, emote: r.emo && r.emo.t >= 0 ? r.emo : null, pose: r.emo ? null : 'show' }); }); this.party.update(dt);
   }
   // place of the name plate at the feet of soldier i
-  foot(i, o) { const r = this.rigs[i]; return o.set(r.at.x, r.at.y - .02, r.at.z + .12); }
+  foot(i, o) { const p = SPOTS[i]; return o.set(this.x + p[0], this.y - .02, this.z + p[1] + .12); }
   // the fashion page comes close to the place being dressed
   near(far) { const r = this.rigs[0], x = this.x, y = this.y, z = this.z, h = r ? r.rig.b.Head.matrixWorld.elements[13] - y : 1.6, f = Math.max(1, far * .9); return { head: [x + .1, y + h + .12, z + 1.75 * f, x, y + h + .05, z, 27], chest: [x + .15, y + 1.45, z + 2.5 * f, x, y + 1.16, z, 34], legs: [x + .2, y + 1, z + 2.9 * f, x, y + .55, z, 34], feet: [x + .35, y + .75, z + 1.75 * f, x, y + .14, z, 32], full: [x + .2, y + 1.4, z + 3.9 * f, x, y + .93, z, 36] }[Wardrobe.view]; }
   cam(dt) {
@@ -96,6 +110,8 @@ class Stage {
     if (!this.c || G.focusLost) { this.c = T.slice(); G.focusLost = false; } const k = Math.min(1, dt * 4.5); this.c = this.c.map((v, i) => lerp(v, T[i], k)); const c = this.c; C.position.set(c[0], c[1], c[2]); C.up.set(0, 1, 0); C.lookAt(c[3], c[4], c[5]); C.fov = c[6]; C.updateProjectionMatrix(); G.zoom = 1; G.focus = this.f || (this.f = V3(x, y, z));
   }
 }
+
+const SPOTS = [[0, 0, .1], [-1.12, -.4, .2], [1.2, -.4, -.12], [-2.2, -.75, .28]];
 
 // Fireworks behind the winners and paper confetti over them
 class Party {

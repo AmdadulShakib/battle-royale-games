@@ -39,6 +39,10 @@ Changed for this game: turned, resized, re-coloured, simplified, logos removed; 
   Horse ........ Lyndon Daniels (Realtime Rancher's pack); skeleton by ChadM. Saddle, bridle and gaits were made for this game.
   The auto rickshaw was made for this game.
 
+BACKPACKS (lib/people/bag.js, bag.small.js), from mint.gg, all CC0
+Changed for this game: loose straps cut off, simplified, re-coloured.
+  Laptop Backpack, School Backpack, Military Tactical Backpack, Green Hiking Backpack
+
 PETS (lib/pets/)
   All eight pets, their coats, clothes and movement were made for this game.
 

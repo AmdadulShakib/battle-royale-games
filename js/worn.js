@@ -64,7 +64,7 @@ const Worn = {
         ${pat === 2 ? 'vec2 g=abs(fract(c*12.)-.5), t=abs(fract(c*12.+.27)-.5); dye=mix(dye,uDye[2],(step(g.x,.17)+step(g.y,.17))*.36); dye*=1.-.35*(step(t.x,.035)+step(t.y,.035));' : ''}
         ${pat === 3 ? 'vec2 g=c*16.; g.x+=.5*mod(floor(g.y),2.); vec2 f=fract(g)-.5; float r=length(f), a=atan(f.y,f.x), s=smoothstep(.03,.0,r-.20-.10*cos(a*4.))*smoothstep(.02,.05,r-.05); dye=mix(dye,uDye[2],s*.8);' : ''} }` : ''}
       if(vPt<.5){ dc*=dye; dc*=mix(vec3(.50,.30,.26),vec3(1.),ao); }
-      else if(vPt<11.5){ dc*=dye; vec4 wa=texture2D(tW,c*1.15+.2); float lum=dot(dc,vec3(.3,.59,.11)); dc=mix(dc,vec3(lum)*vec3(1.05,1.,.92),.10); dc*=.90+.20*wa.g; dc*=.34+.66*ao; dc=mix(dc,vec3(.165,.132,.092),(.03+.10*smoothstep(.5,.8,wa.r))+.22*(1.-smoothstep(2.,30.,vWp.z))); }
+      else if(vPt<11.5){ dc*=dye; vec4 wa=texture2D(tW,c*1.15+.2); float lum=dot(dc,vec3(.3,.59,.11)); dc=mix(dc,vec3(lum)*vec3(1.05,1.,.92),.10); dc*=.90+.20*wa.g; dc*=.5+.5*ao; dc=mix(dc,vec3(.165,.132,.092),(.03+.10*smoothstep(.5,.8,wa.r))+.22*(1.-smoothstep(2.,30.,vWp.z))); }
       else if(vPt<12.5) dc*=dye*(.30+.70*ao); else if(vPt>14.5) dc=dye*.2; else dc*=vPt<13.5?.62:.35+.65*ao;`);
   },
   // Bags, helmets and vests: the same space, cloth painted grey, stains and dust of the road

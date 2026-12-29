@@ -39,6 +39,17 @@ Niyom: ek bar e ek step. Protita step shesh e game khule khela jabe, tarpor pore
 | 29 | Pet | 8 ta nijer design er pet (lom, chokh, jama shoho), 3 ta kore skin ar action, level 1-4, skill, naam bodlano, lobby, match ar victory te squad er sobar pashe pet, Hide pet in match | **Shesh** |
 | 30 | Match screen | Map bam kone (niche zone time), team list, gun box dan kone, alive/kill, compass e degree, shada icon er button, Auto run button, akash theke jaygar nam, team er number ar durotto, notun ghorar rong | **Shesh** |
 | 31 | Jitar screen | Holud Victory banner, badge, team er score table (kill, assist, damage, revive, survived), jaygar nam shudhu map er niche | **Shesh** |
+| 32 | Speed ar bot | Hata, dour, bosha, laph er speed ashol manusher moto; bot narom kore ghore, kom laphay; killer view shanto; zone er shomoy notun speed er shathe | Shesh |
+| 33 | Hata, dour, laph, shoya, bosha | Protita nora-chora shundor, ek pose theke arek pose narom | Shesh |
+| 34 | Hate gun, dao, reload | Angul diye dhora, prottek gun er reload, chikitsar jinish hate | Shesh |
+| 35 | Janala ar deyal | Janala diye dhoka, deyal topkano, upore otha | Shesh |
+| 36 | Emote | Shob gula dekhe kharap gula thik | Shesh |
+| 37 | Backpack ar dress | Ashol bag er moto, jama gaye fit | Shesh |
+| 38 | Puro game check | Lobby theke jita porjonto protita niyom, PC ar phone | Shesh |
+| 39 | Hat ar gun | Hater talu gun er upor, protita angul gun chhuye bheje; dao, golap, okay, thumbs-up o | Shesh |
+| 40 | Lobby te dariye thaka | Shanto dariye thake, kichu pore nijer emote; hate gun thakle emote dey na; Hold gun button | Shesh |
+| 41 | Team er naam plate | Naam, sound, mic (online server lagbe), kick, leave, khali jaygay +; lobby r team i match e name | Shesh |
+| 42 | Lobby r design | Banner, soldier er list, team e chhoto menu | Shesh |
 
 ## Kothay ki ache
 

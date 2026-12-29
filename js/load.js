@@ -3,7 +3,7 @@
 const Load = {
   v: document.currentScript.src.split('v=')[1] || '1', D: {}, P: {}, sum: 0, have: 0, work: 0, shown: 0, on: true,
   // kilobytes, only to know how far the download is
-  KB: { world: 5179, 'world.small': 1846, icons: 515, dusk: 222, pic: 398, 'pic.small': 61, folk: 4300, 'folk.small': 2700 },
+  KB: { world: 5179, 'world.small': 1846, icons: 515, dusk: 222, pic: 398, 'pic.small': 61, bag: 867, 'bag.small': 460, folk: 4300, 'folk.small': 2700 },
   got(k, v) { this.D[k] = v; },
   // phones and weak computers take the pictures of half the size
   small: (() => { try { const s = JSON.parse(localStorage.getItem('sheshdol') || '{}'); if (s.set && s.set.q === 'low') return true; } catch (e) { } return navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); })(),

@@ -43,11 +43,24 @@ const Tailor = {
     }
   },
 
+  // Dungarees: a bit of the shirt under the arm is marked as bib in the file; whatever hangs together with the shirt gets the shirt's colour
+  oneShirt(g, Q) {
+    if (g.one) return; g.one = true; const K = {}, id = [], I = g.tri[0], on = new Set(); for (let i = 0; i < g.n; i++) { id[i] = [0, 1, 2].map(e => Math.round(Q[i * 3 + e] * 50)).join(); if (g.pt[i] === 2) on.add(id[i]); }
+    for (let n = -1; n !== on.size;) { n = on.size; for (let i = 0; i < I.length; i += 3) { const t = [id[I[i]], id[I[i + 1]], id[I[i + 2]]]; if (t.some(k => on.has(k))) for (const k of t) on.add(k); } } const bad = []; for (let i = 0; i < g.n; i++) if (g.pt[i] === 1 && on.has(id[i])) bad.push(i); const seam = new Set(bad.map(i => id[i])), s = id.findIndex((k, i) => g.pt[i] === 2 && seam.has(k)); for (const i of bad) { g.pt[i] = 2; if (s >= 0) { g.uv[i * 2] = g.uv[s * 2]; g.uv[i * 2 + 1] = g.uv[s * 2 + 1]; } } // its cloth is taken from the seam next to it
+  },
+  // Presses the small creases out of a piece; hems and cuffs stay where they are
+  iron(g, Q) {
+    if (!g.ring) { const K = {}, id = new Uint16Array(g.n), I = g.tri[0], E = {}; let m = 0; for (let i = 0; i < g.n; i++) { const k = [0, 1, 2].map(e => Math.round(Q[i * 3 + e] * 50)).join(); id[i] = K[k] ?? (K[k] = m++); } const R = Array.from({ length: m }, () => new Set()), rim = new Uint8Array(m); for (let i = 0; i < I.length; i += 3) for (let e = 0; e < 3; e++) { const a = id[I[i + e]], b = id[I[i + (e + 1) % 3]], k = a < b ? a * 65536 + b : b * 65536 + a; if (a === b) continue; R[a].add(b); R[b].add(a); E[k] = (E[k] || 0) + 1; } for (const k in E) if (E[k] === 1) rim[Math.floor(k / 65536)] = rim[k % 65536] = 1; g.ring = { id, m, rim, R: R.map(s => [...s]) }; }
+    const { id, m, rim, R } = g.ring, run = (src, times, w, keep) => { let v = new Float32Array(m * 3); const c = new Float32Array(m); for (let i = 0; i < g.n; i++) { c[id[i]]++; for (let e = 0; e < 3; e++) v[id[i] * 3 + e] += src[i * 3 + e]; } for (let i = 0; i < m; i++) for (let e = 0; e < 3; e++) v[i * 3 + e] /= c[i] || 1; while (times--) { const o = v.slice(); for (let i = 0; i < m; i++) { const r = R[i]; if (!r.length || keep && rim[i]) continue; for (let e = 0; e < 3; e++) { let s = 0; for (const j of r) s += v[j * 3 + e]; o[i * 3 + e] += (s / r.length - v[i * 3 + e]) * w; } } v = o; } return v; };
+    const p = run(Q, 3, .55, true); for (let i = 0; i < g.n; i++) if (!rim[id[i]]) for (let e = 0; e < 3; e++) Q[i * 3 + e] = p[id[i] * 3 + e];
+    if (!g.pressed) { g.pressed = true; const n = run(g.nr, 4, .6, false); for (let i = 0; i < g.n; i++) { const k = id[i] * 3, l = Math.hypot(n[k], n[k + 1], n[k + 2]) || 1; for (let e = 0; e < 3; e++) g.nr[i * 3 + e] = n[k + e] / l * 127; } const a = new Float32Array(g.n * 3); for (let i = 0; i < g.n; i++) a[i * 3] = g.ao[i]; const s = run(a, 3, .6, false); for (let i = 0; i < g.n; i++) g.ao[i] = s[id[i] * 3]; }
+  },
+
   // o = { body, face, hair, beard, brow, top, pants, shoes ... }; everything must be loaded
   make(o) {
     const D = Load.D, C = this.c, b = D['b.' + o.body], P = this.body(b, D['f.' + o.face]), S = { b, body: o.body, P, bones: b.bones, hip: b.hip, sex: b.sex }, L = [];
     for (const s of PIECES) if (o[s] && !(s === 'pants' && L.some(q => q.o.full))) { const q = this.open(D['i.' + o[s]]); L.push({ s, id: o[s], o: q, z: LAYER[s === 'shoes' && q.tall ? 'boots' : s], Q: this.fit(q, P) }); }
-    for (const q of L) if (q.s === 'eyes') { const d = (this.EYE[o.face] ?? .06); for (let i = 1; i < q.Q.length; i += 3) q.Q[i] -= d; } const boots = L.find(q => q.s === 'shoes' && q.o.tall); if (boots) for (const q of L) if (q.s === 'pants') this.tuck(q.Q, boots.Q);
+    for (const q of L) if (q.id === 'parka' || q.id === 'parkaf') this.iron(q.o, q.Q); else if (q.id === 'worksuit') this.oneShirt(q.o, q.Q); for (const q of L) if (q.s === 'eyes') { const d = (this.EYE[o.face] ?? .06); for (let i = 1; i < q.Q.length; i += 3) q.Q[i] -= d; } const boots = L.find(q => q.s === 'shoes' && q.o.tall); if (boots) for (const q of L) if (q.s === 'pants') this.tuck(q.Q, boots.Q);
     // pictures side by side on one sheet
     const skin = Load.D['p.s.' + D['f.' + o.face].skin], R = [{ k: 'h', im: skin.h, nr: skin.n }, { k: 'b', im: skin.b }, ...L.map(q => ({ k: q.s, im: D['p.' + q.id].p, nr: D['p.' + q.id].n }))]; this.sheet(S, R); const at = k => R.find(r => r.k === k);
     // all points in one list

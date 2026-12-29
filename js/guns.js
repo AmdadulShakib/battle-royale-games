@@ -179,7 +179,11 @@ Object.assign(Models, {
     let key = id; if (att) for (const s in SLOTS) if (att[s]) key += '|' + att[s]; let m = this.cache.get(key); if (m) return m;
     // a stronger scope takes the place of the built-in one, and any sight replaces the iron sights
     const k = new GunKit(), a = att || {}, D = GUNS[id], own = k.scope; if (D && D.lens && a.scope) k.scope = () => k; GUNSMITH[id](k); k.scope = own; if (att && D) k.fit(att, id); const iron = D && (D.lens || a.scope) ? 'i' : 0, mv = k.P.some(p => p[3] === 'm'), make = (n, f) => () => m[n] || (m[n] = k.fuse(f));
-    m = { ...k.a, geo: k.fuse(p => p[3] !== iron), bare: mv && make('_b', p => p[3] !== iron && p[3] !== 'm'), loose: mv && make('_m', p => p[3] === 'm'), fp: make('_f', p => p[3] !== 'i' && p[3] !== 'g') }; m.hold = m.mag ? [-.012, m.mag[1] + .015, m.mag[0]] : m.magp || [-.02, -.04, -.09]; this.cache.set(key, m); return m;
+    m = { ...k.a, geo: k.fuse(p => p[3] !== iron), bare: mv && make('_b', p => p[3] !== iron && p[3] !== 'm'), loose: mv && make('_m', p => p[3] === 'm'), fp: make('_f', p => p[3] !== 'i' && p[3] !== 'g') }; m.hold = m.mag ? [-.012, m.mag[1] + .015, m.mag[0]] : m.magp || [-.02, -.04, -.09]; const [u, w] = this.slice(mv ? m.bare() : m.geo, m.fore[2]); m.bed = u; m.half = w; m.pist = D && D.cls === 'Pistol'; m.post = !m.pist && u < -.05; this.cache.set(key, m); return m;
+  },
+  // cut a gun across at z: lowest point and half the width
+  slice(geo, z) {
+    const P = geo.attributes.position, I = geo.index, n = I ? I.count : P.count; let u = 9, w = .01; for (let i = 0; i < n; i += 3) { const v = [0, 1, 2].map(j => { const q = I ? I.getX(i + j) : i + j; return [P.getX(q), P.getY(q), P.getZ(q) - z]; }); for (let j = 0; j < 3; j++) { const a = v[j], b = v[(j + 1) % 3]; if (a[2] * b[2] > 0 || a[2] === b[2]) continue; const t = a[2] / (a[2] - b[2]), y = a[1] + (b[1] - a[1]) * t, x = Math.abs(a[0] + (b[0] - a[0]) * t); if (y < u) u = y; if (y < .05 && x > w) w = x; } } return [u > 1 ? -.01 : u, Math.min(w, .035)];
   },
   // metal and roughness come from the vertices, so one material does steel, wood and plastic
   metal() {
@@ -201,7 +205,7 @@ Object.assign(Models, {
   pics: new Map(),
   pic(id, att, skin) {
     let key = id; if (att) for (const s in SLOTS) if (att[s]) key += '|' + att[s]; if (skin) key += '#' + skin; let p = this.pics.get(key); if (p) return p; const G = this.game, R = G.renderer, au = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; const gun = GUNS[id] || id === 'dao', env = G.scene.environment;
-    p = Load.D.icons.pic[key] || (gun ? this.photo(R, this.gun(id, att).geo, this.skin(skin), 264, 88, { env }) : this.photo(R, this.items[id], this.matOf(id), 72, 72, { env, turn: ATTACH[id] ? .35 : -.7, up: 1.6, dim: ATTACH[id] ? 0 : .46 })); R.shadowMap.autoUpdate = au; const n = this.pics.size, sh = this.sheet || (this.sheet = document.head.appendChild(document.createElement('style')).sheet); sh.insertRule(`.pic${n}{background-image:url(${p})}`, sh.cssRules.length); p = `<i class="pic ${gun ? 'wide ' : ''}pic${n}"></i>`; this.pics.set(key, p); return p;
+    p = Load.D.icons.pic[key] || (gun ? this.photo(R, this.gun(id, att).geo, this.skin(skin), 264, 88, { env }) : this.photo(R, this.items[id], this.matOf(id), 72, 72, { env, turn: ATTACH[id] ? .35 : id.startsWith('pack') ? 2.5 : -.7, up: 1.6, dim: ATTACH[id] ? 0 : id.startsWith('pack') ? .85 : .46 })); R.shadowMap.autoUpdate = au; const n = this.pics.size, sh = this.sheet || (this.sheet = document.head.appendChild(document.createElement('style')).sheet); sh.insertRule(`.pic${n}{background-image:url(${p})}`, sh.cssRules.length); p = `<i class="pic ${gun ? 'wide ' : ''}pic${n}"></i>`; this.pics.set(key, p); return p;
   },
   // attachments lying on the ground or in the bag
   bits() {
