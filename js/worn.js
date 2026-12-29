@@ -24,6 +24,17 @@ const Worn = {
         { vec3 dc=diffuseColor.rgb, wn=normalize(vWn), an=abs(wn); float up=wn.y, rg=0.; vec2 q=an.y>.6?vWp.xz:an.x>an.z?vWp.zy:vWp.xy; ${code} diffuseColor.rgb=dc; wR=rg; }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,1.,clamp(wR,0.,1.));');
     }; return m;
   },
+  // painted guns: uK = number in SKINS, p = along and across the gun in metres
+  SKIN: `
+    uniform float uK; float sK=0.; float kh(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); }
+    vec3 gunSkin(vec2 p,float n,float f){
+      if(uK<1.5){ float v=n+.10*sin(p.x*37.+p.y*21.); return v<.40?vec3(.012,.040,.052):v<.52?vec3(.035,.125,.135):v<.63?vec3(.115,.225,.195):vec3(.36,.37,.27); }
+      if(uK<2.5){ vec2 q=p/.034, c=abs(fract(q)-.5); float d=c.x+c.y, dash=step(.32,fract((q.x-q.y)*5.)), l=(1.-smoothstep(.03,.055,abs(d-.42)))*dash, m=1.-smoothstep(.02,.05,abs(d-.22)), o=1.-smoothstep(.07,.09,length(fract(q+.5)-.5)); vec3 b=mix(vec3(.235,.016,.026),vec3(.05,.035,.11),step(.035,p.y)); return mix(mix(mix(b,vec3(.72,.62,.44),l),vec3(.06,.33,.24),m),vec3(.75,.40,.06),o); }
+      if(uK<3.5){ float s=sin(p.x*88.+sin(p.y*46.+n*7.)*1.7+n*9.), w=smoothstep(.18,.42,s+(n-.5)*.9); return mix(mix(vec3(.62,.215,.025),vec3(.70,.47,.20),smoothstep(.01,-.07,p.y)),vec3(.013,.010,.010),w); }
+      if(uK<4.5){ vec2 q=p/.047, i=floor(q), c=fract(q)-.5; float h=kh(i), r=length(c), a=atan(c.y,c.x), e=.27+.10*cos(a*6.); vec3 b=mix(vec3(.018,.050,.20),vec3(.012,.17,.15),step(.5,kh(i+7.))), k=h<.33?vec3(.66,.045,.15):h<.66?vec3(.75,.36,.022):vec3(.68,.60,.50); vec3 o=mix(b,k,1.-smoothstep(e-.03,e,r)); o=mix(o,vec3(.78,.55,.05),1.-smoothstep(.08,.11,r)); return mix(o,vec3(.75,.50,.06),1.-smoothstep(.012,.03,.5-max(abs(c.x),abs(c.y)))); }
+      if(uK<5.5){ float g=clamp(p.x*1.25+.75+n*.35,0.,1.); vec3 b=mix(vec3(.02,.17,.30),mix(vec3(.10,.035,.30),vec3(.33,.03,.22),smoothstep(.5,1.,g)),smoothstep(.05,.6,g)); vec2 q=p/.011, i=floor(q); float s=step(.88,kh(i))*(1.-smoothstep(.12,.30,length(fract(q)-.5-(kh(i+3.)-.5)*.4))); float l=1.-smoothstep(.0008,.0022,abs(p.y-.018-.012*sin(p.x*24.))); return mix(mix(b,vec3(.80,.78,.95),s),vec3(.72,.50,.15),l); }
+      vec2 q=p*52.; float a=sin(q.x+sin(q.y*1.7)*1.6)+sin(q.y*1.3+sin(q.x*1.2)*1.9), l=1.-smoothstep(.10,.26,abs(a)); return mix(mix(vec3(.028,.020,.016),vec3(.055,.036,.022),n),vec3(.60,.36,.085)*(.8+.4*f),l);
+    }`,
   // Guns. mr = metal, rough, bevelled edge per vertex: wood gets its grain, steel loses its blueing in patches, plastic gets chalky
   gun(m) {
     return this.on(m, 'gun', `
@@ -32,7 +43,8 @@ const Worn = {
       vec3 wd=dc*(.48+.46*smoothstep(.2,.8,gr))*(.80+.36*fine); wd=mix(wd,vec3(dot(wd,vec3(.33)))*vec3(1.22,.98,.74),.36); wd*=1.-.30*smoothstep(.56,.80,wa.r); wd=mix(wd,wd*1.7+.02,max(sc*.6,vMr.z*.6*smoothstep(.45,.65,wb.r)));
       float nz=wa.r*.45+wb.r*.55, wear=max(vMr.z*smoothstep(.40,.66,nz)*.85,.16*smoothstep(.66,.85,nz)), ru=smoothstep(.76,.86,wa.g*.35+wb.g*.65); vec3 st=dc*(.88+.10*wa.r+.18*fine); st=mix(st,vec3(.205,.198,.18),wear*.8); st=mix(st,vec3(.16,.155,.14),sc*smoothstep(.45,.7,wa.g)*.30); st=mix(st,vec3(.085,.048,.028),ru*.45);
       vec3 pl=dc*(.84+.12*wa.g+.14*wb.b); pl=mix(pl,vec3(.165,.145,.11),.04+.07*smoothstep(.48,.8,wa.r)); pl=mix(pl,pl*1.35+.012,max(sc*.3,vMr.z*.5*smoothstep(.45,.65,wb.r)));
-      dc=mix(mix(pl,st,steel),wd,wood); rg=mix(.3,max(.12+.4*wa.g,ru*.7)*(1.-wear*.7),steel);`);
+      dc=mix(mix(pl,st,steel),wd,wood); rg=mix(.3,max(.12+.4*wa.g,ru*.7)*(1.-wear*.7),steel);
+      if(uK>.5){ sK=1.; vec3 kc=gunSkin(vec2(vWp.z,vWp.y),wa.r,wb.b)*(.80+.34*wb.r); kc=mix(kc,kc*1.6+.03,vMr.z*.45*smoothstep(.4,.6,wb.r)); dc=mix(dc,kc,.95); rg=.42; }`);
   },
   // People. pt = part (see PART in people.js): 0 skin, 1-11 cloth and leather, 12 hair, 13-14 own colours, 15 brows; ps.y = shade in folds. Space of the body in centimetres, z up
   person(m, o) {

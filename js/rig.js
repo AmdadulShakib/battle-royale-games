@@ -67,7 +67,7 @@ class Rig {
   }
   dispose() { this.scene.remove(this.root); if (this.chute) this.scene.remove(this.chute); this.mixer.stopAllAction(); this.skel.dispose(); this.suit.use--; }
   // g = gun in hand or null for the dao, back = gun on the back; both { id, att }
-  setGun(g, back) { this.weapon = g ? g.id : 'dao'; const G = this.G = g ? Models.gun(g.id, g.att) : Models.guns.dao; this.cut = false; this.clip.visible = false; this.gunMesh.geometry = G.geo; this.tmpBack = false; this.slung.visible = !!back; if (back) { const q = Models.gun(back.id, back.att); this.slung.geometry = q.geo; this.slung.position.z = -(q.muz + .3) / 2; } }
+  setGun(g, back) { this.weapon = g ? g.id : 'dao'; const G = this.G = g ? Models.gun(g.id, g.att) : Models.guns.dao, K = q => Models.skin(q && this.skinOf ? this.skinOf(q.id) : 0); this.gunMesh.material = this.clip.material = K(g); if (back) this.slung.material = K(back); this.cut = false; this.clip.visible = false; this.gunMesh.geometry = G.geo; this.tmpBack = false; this.slung.visible = !!back; if (back) { const q = Models.gun(back.id, back.att); this.slung.geometry = q.geo; this.slung.position.z = -(q.muz + .3) / 2; } }
   // take the magazine (or pump handle) off the model so the left hand can carry it
   split(on) { const G = this.G; if (!G.bare) on = false; if (on !== this.cut) { this.cut = on; this.gunMesh.geometry = on ? G.bare() : G.geo; if (on) this.clip.geometry = G.loose(); this.clip.visible = on; } return on; }
   // levels of vest, helmet and bag; there is always a bag, level 0 is the small one. The gun on the back hangs beside it

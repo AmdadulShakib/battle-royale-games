@@ -4,7 +4,7 @@ const _nose = { x: 0, y: 0, z: 0 };
 class Actor {
   constructor(game, id, name, op, squad, isPlayer, perks = [], look = 0) {
     Object.assign(this, { game, id, name, op, squad, isPlayer, perks, look });
-    this.pos = V3(); this.mv = { x: 0, z: 0 }; this.rig = new Rig(op, game.scene, look); this.rig.root.visible = false; this.kills = 0; this.dealt = 0; this.heads = 0; this.revives = 0; this.rank = 0;
+    this.pos = V3(); this.mv = { x: 0, z: 0 }; this.rig = new Rig(op, game.scene, look); this.rig.root.visible = false; this.kills = 0; this.dealt = 0; this.heads = 0; this.revives = 0; this.assists = 0; this.hits = new Map(); this.rank = 0;
     this.reset();
   }
   reset() {
@@ -94,7 +94,7 @@ class Actor {
   }
   startUse(k) {
     if (!this.able || this.use || !this.inv[k] || !STACK[k].time) return false; if (k === 'cha' ? this.en >= CFG.MAX_EN : this.hp >= (k === 'band' ? 150 : CFG.MAX_HP)) { if (this.isPlayer) this.game.ui.toast(k === 'band' && this.hp < 200 ? 'Bandages only heal up to 150 HP' : 'Already full'); return false; }
-    const t = STACK[k].time * (this.has('kabir') ? .7 : 1); this.use = { k, t, T: t }; this.rel = 0; this.ads = false; return true;
+    const t = STACK[k].time * (this.has('kabir') ? .7 : 1) * (1 - petGift(this, 'banti') / 100); this.use = { k, t, T: t }; this.rel = 0; this.ads = false; return true;
   }
   // at = spot chosen by the player, otherwise right in front
   placeWall(at) {
@@ -154,7 +154,7 @@ class Actor {
     if (!this.alive || this.state === 'plane' || this.game.phase === 'warmup' || this.game.phase === 'over') return 0;
     if (how !== 'Storm' && this.state !== 'knocked') { const g = head ? this.helm : this.vest, T = head ? HELM : VEST; if (g.lv && g.dur > 0) { const ab = dmg * T.red[g.lv] * (1 - ap); g.dur -= ab; dmg -= ab; if (g.dur <= 0) { g.dur = 0; Sound.crack(this.pos, this.isPlayer || from && from.isPlayer); if (this.isPlayer) this.game.ui.toast(head ? 'Helmet broken' : 'Vest broken'); else if (from && from.isPlayer) this.game.ui.broke(head); } } }
     if (this.plateT > 0 && from && dir && dir.x * -Math.sin(this.yaw) + dir.z * -Math.cos(this.yaw) < -.35) dmg *= .5;
-    dmg = Math.min(dmg, this.hp); this.hp -= dmg; this.emo = null; this.lastHit = this.game.time; if (dir || how === 'Grenade') { this.rig.jolt = Math.min(1, this.rig.jolt + .35 + dmg / 90); this.rig.joltS = rnd(-.5, .5); } if (from) { this.hurtBy = from; this.lastFrom = from.pos.clone(); if (from !== this) from.dealt += dmg; } if (this.isPlayer) this.game.ui.damaged(from, dmg); if (this.brain) this.brain.onHurt(from);
+    if (this.pet && /Grenade|xplo/.test(how || '')) dmg *= 1 - petGift(this, 'bhola') / 100; dmg = Math.min(dmg, this.hp); this.hp -= dmg; this.emo = null; this.lastHit = this.game.time; if (dir || how === 'Grenade') { this.rig.jolt = Math.min(1, this.rig.jolt + .35 + dmg / 90); this.rig.joltS = rnd(-.5, .5); } if (from) { this.hurtBy = from; this.lastFrom = from.pos.clone(); if (from !== this) { from.dealt += dmg; this.hits.set(from, this.game.time); } } if (this.isPlayer) this.game.ui.damaged(from, dmg); if (this.brain) this.brain.onHurt(from);
     if (this.hp <= .01) { const up = this.game.squadMode && this.state !== 'knocked' && this.mates().some(a => a.alive && a.state !== 'knocked'); up ? this.knock(from, how, head) : this.die(from || this.hurtKnock, how, head); } return dmg;
   }
   knock(from, how, head) {
@@ -165,12 +165,12 @@ class Actor {
   getUp(by) { this.state = 'ground'; this.hp = 40; this.reviver = null; this.revT = 0; this.hurtKnock = null; if (by) by.revives++; if (this.isPlayer) this.game.ui.alert('Back on your feet'); }
   die(from, how, head) {
     if (!this.alive) return; if (this.veh) this.game.rides.leave(this, true); this.alive = false; const was = this.state; this.state = 'dead'; this.hp = 0; this.deadT = this.game.time; this.rig.land(); const g = Col.ground(this.pos.x, this.pos.z, this.pos.y + .5); if (was === 'sky' || was === 'chute') this.pos.y = g;
-    const k = from && from !== this ? from : this.hurtKnock; if (k && k !== this && k.squad !== this.squad) k.kills++; this.game.loot.crate(this); this.game.onDeath(this, k, how, head);
+    const k = from && from !== this ? from : this.hurtKnock; if (k && k !== this && k.squad !== this.squad) { k.kills++; for (const [h, t] of this.hits) if (h !== k && h.squad === k.squad && this.deadT - t < 30) h.assists++; } this.game.loot.crate(this); this.game.onDeath(this, k, how, head);
   }
 
   // ---------------------------------------------------------------- simulation
   maxSpeed() {
-    if (this.state === 'knocked') return CFG.KNOCKED; if (this.prone) return CFG.PRONE * (this.downT > 0 ? .2 : this.ads || this.use ? .5 : 1) * (this.speedT > 0 ? 1.3 : 1); let s = this.use ? 2 : this.aimToss && !this.crouch ? 3.4 : this.crouch ? CFG.CROUCH : this.ads ? CFG.ADS : this.sprint ? CFG.SPRINT * (this.has('tara') ? 1.08 : 1) : CFG.WALK; s *= this.gun ? GUNS[this.gun.id].mob : this.crouch ? 1 : 1.08; if (this.speedT > 0) s *= 1.3; if (this.pos.y < -.35) s *= .55; if (this.downT > 0) s *= .25; else if (this.landT > 0) s *= .7; if (this.isPlayer && !this.sprint && (this.ads || this.firing > 0)) { const f = -Math.sin(this.yaw) * this.mv.x - Math.cos(this.yaw) * this.mv.z; if (f < -.1) s *= .84; } return s * (this.grade > 0 ? 1 - Math.min(.42, this.grade * .45) : 1 - Math.max(-.08, this.grade * .15));
+    if (this.state === 'knocked') return CFG.KNOCKED; if (this.prone) return CFG.PRONE * (this.downT > 0 ? .2 : this.ads || this.use ? .5 : 1) * (this.speedT > 0 ? 1.3 : 1); let s = this.use ? 2 : this.aimToss && !this.crouch ? 3.4 : this.crouch ? CFG.CROUCH : this.ads ? CFG.ADS : this.sprint ? CFG.SPRINT * (this.has('tara') ? 1.08 : 1) * (1 + petGift(this, 'laali') / 100) : CFG.WALK; s *= this.gun ? GUNS[this.gun.id].mob : this.crouch ? 1 : 1.08; if (this.speedT > 0) s *= 1.3; if (this.pos.y < -.35) s *= .55; if (this.downT > 0) s *= .25; else if (this.landT > 0) s *= .7; if (this.isPlayer && !this.sprint && (this.ads || this.firing > 0)) { const f = -Math.sin(this.yaw) * this.mv.x - Math.cos(this.yaw) * this.mv.z; if (f < -.1) s *= .84; } return s * (this.grade > 0 ? 1 - Math.min(.42, this.grade * .45) : 1 - Math.max(-.08, this.grade * .15));
   }
   // ---- stances: 0 stand, 1 crouch, 2 lie down
   rest() { this.aimToss = false; this.ads = this.sprint = this.crouch = this.prone = this.grab = false; this.slide = 0; this.cl = null; }
@@ -225,7 +225,7 @@ class Actor {
     if (this.state === 'ground') { if (this.grab && !this.grounded && this.airT > .14 && this.climb(CFG.GRAB)) return; if (this.prone) { if (this.pos.y < -.35 || this.airT > .35) { this.prone = false; this.crouch = true; } } else if (this.grounded && !(this.slide > 0)) { const r = this.room(); if (r < 1.2) { this.prone = true; this.crouch = false; } else if (r < 1.76) this.crouch = true; } }
     if (this.sprint && (ml < .1 || this.ads || this.crouch || this.prone)) this.sprint = false; if (this.slide > 0) this.sliding(dt, mx, mz); else { const top = this.maxSpeed(), ac = Math.min(1, dt * (this.grounded ? (ml > .1 ? 11 : 15) : 2.5)); this.vx = lerp(this.vx || 0, mx * top, ac); this.vz = lerp(this.vz || 0, mz * top, ac); } const ox = this.pos.x, oz = this.pos.z, oy = this.pos.y, H = this.state === 'knocked' || this.prone ? .6 : this.slide > 0 ? 1.05 : this.crouch ? 1.25 : 1.78;
     this.vy += CFG.GRAVITY * dt; this.pos.x += this.vx * dt; this.pos.z += this.vz * dt; this.pos.y += this.vy * dt; Col.resolve(this.pos, CFG.RADIUS, H); if (this.prone) { const q = _nose, f = .62, a = q.x = this.pos.x - Math.sin(this.yaw) * f, b = q.z = this.pos.z - Math.cos(this.yaw) * f; q.y = this.pos.y; Col.resolve(q, .26, .62); this.pos.x += q.x - a; this.pos.z += q.z - b; } if (this.vy > 0) { const c = Col.ceiling(this.pos.x, this.pos.z, this.pos.y, H); if (this.pos.y + H > c) { this.pos.y = c - H; this.vy = 0; } }
-    const g = Col.ground(this.pos.x, this.pos.z, this.pos.y), was = this.grounded; if (this.pos.y <= g || (was && this.vy <= 0 && this.pos.y - g < .42)) { if (!was && this.vy < -15) this.hurt((-this.vy - 15) * 9, null, false, 'Fall'); if (!was && this.vy < -3) { this.dipK = clamp(-this.vy / 13, .3, 1); this.dipT = .3; if (this.vy < -5) { Sound.land(this.pos, this.isPlayer, this.dipK); this.game.dust(this.pos, this.vy < -9 ? 6 : 3, this.dipK); } if (this.vy < -13) this.downT = .35; } this.pos.y = this.pos.y < g ? Math.min(g, this.pos.y + Math.max(.02, dt * 9)) : g; if (g - this.pos.y > .6) this.pos.y = g; this.vy = 0; this.grounded = true; this.airT = 0; } else { this.grounded = false; this.airT += dt; } if (!this.alive) return;
+    const g = Col.ground(this.pos.x, this.pos.z, this.pos.y), was = this.grounded; if (this.pos.y <= g || (was && this.vy <= 0 && this.pos.y - g < .42)) { if (!was && this.vy < -15) this.hurt((-this.vy - 15) * 9 * (1 - petGift(this, 'minu') / 100), null, false, 'Fall'); if (!was && this.vy < -3) { this.dipK = clamp(-this.vy / 13, .3, 1); this.dipT = .3; if (this.vy < -5) { Sound.land(this.pos, this.isPlayer, this.dipK); this.game.dust(this.pos, this.vy < -9 ? 6 : 3, this.dipK); } if (this.vy < -13) this.downT = .35; } this.pos.y = this.pos.y < g ? Math.min(g, this.pos.y + Math.max(.02, dt * 9)) : g; if (g - this.pos.y > .6) this.pos.y = g; this.vy = 0; this.grounded = true; this.airT = 0; } else { this.grounded = false; this.airT += dt; } if (!this.alive) return;
     this.speed = Math.hypot(this.pos.x - ox, this.pos.z - oz) / Math.max(dt, 1e-4); if (this.speed > .2) this.moveYaw = Math.atan2(-this.vx, -this.vz); this.grade = lerp(this.grade, this.grounded && this.speed > .6 ? clamp((this.pos.y - oy) / (this.speed * dt), -1, 1) : 0, Math.min(1, dt * 7)); if (this.grounded && this.speed > 2.6 && this.state === 'ground' && !(this.slide > 0) && Sound.steps(this, dt) && this.sprint) this.game.dust(this.pos, 1, .35);
     this.upkeep(dt);
   }

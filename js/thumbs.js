@@ -6,20 +6,20 @@ const Thumbs = {
   // name: [key, what it is for, when it shows, does dragging from it also turn the view]
   B: {
     fire: ['fire', 'Fire', 'foot seat', 1], fire2: ['fire', 'Fire', 'foot seat', 1], aim: ['aim', 'Aim', 'foot seat', 1], jump: ['Space', 'Jump, climb', 'foot horse'], crouch: ['KeyC', 'Crouch, slide', 'foot'], prone: ['KeyZ', 'Lie down', 'foot'], reload: ['KeyR', 'Reload', 'foot seat'],
-    emote: ['KeyH', 'Emotes', 'foot'], wall: ['KeyQ', 'Tin wall', 'foot', 1], bomb: ['KeyG', 'Throw', 'foot', 1], kind: ['kind', 'Change grenade', 'foot'], skill: ['KeyE', 'Operator skill', 'foot'], eye: ['AltLeft', 'Look around', 'foot drive horse', 1],
+    run: ['KeyT', 'Auto run', 'foot'], emote: ['KeyH', 'Emotes', 'foot'], wall: ['KeyQ', 'Tin wall', 'foot', 1], bomb: ['KeyG', 'Throw', 'foot', 1], kind: ['kind', 'Change grenade', 'foot'], skill: ['KeyE', 'Operator skill', 'foot'], eye: ['AltLeft', 'Look around', 'foot drive horse', 1],
     out: ['KeyF', 'Get out', 'drive horse seat'], seat: ['KeyC', 'Change seat', 'drive horse seat'], brake: ['Space', 'Handbrake', 'drive'], horn: ['KeyH', 'Horn', 'drive horse'], bag: ['Tab', 'Backpack', 'foot'], pause: ['Escape', 'Pause', '*'],
   },
   // where everything sits: side, distance of the middle from that side, distance from the bottom (minus: from the top), size
   L: {
-    stick: ['L', 162, 150, 156], fire: ['R', 216, 186, 128], fire2: ['L', 80, 356, 86], aim: ['R', 78, 308, 84], jump: ['R', 74, 196, 86], crouch: ['R', 76, 96, 76], prone: ['R', 164, 56, 70], reload: ['R', 262, 62, 70], wall: ['R', 346, 138, 84], bomb: ['R', 340, 238, 80], kind: ['R', 412, 238, 56], skill: ['R', 252, 320, 78], eye: ['R', 167, 318, 58],
-    emote: ['L', 178, 372, 58], out: ['R', 252, 320, 80], seat: ['R', 74, 196, 72], brake: ['R', 216, 186, 116], horn: ['R', 346, 138, 72], bag: ['R', 116, -46, 66], pause: ['R', 44, -46, 58],
+    stick: ['L', 200, 158, 172], fire: ['R', 222, 158, 122], fire2: ['L', 384, 398, 76], aim: ['R', 176, 292, 78], jump: ['R', 68, 250, 90], crouch: ['R', 70, 82, 80], prone: ['L', 150, 34, 58], reload: ['R', 328, 74, 64], wall: ['L', 420, 286, 78], bomb: ['R', 340, 186, 74], kind: ['R', 410, 186, 50], skill: ['R', 432, 102, 82], eye: ['R', 296, 330, 48],
+    run: ['L', 262, 386, 92], emote: ['L', 226, -40, 48], out: ['R', 176, 292, 80], seat: ['R', 68, 250, 74], brake: ['R', 222, 158, 112], horn: ['R', 340, 186, 72], bag: ['L', 36, 316, 62], pause: ['R', 296, -30, 46],
   },
   // parts of the display that can be moved as well, and what they are called
   H: { mini: 'Map', squad: 'Team', feed: 'Kill list', guns: 'Guns', quick: 'Medicine', vitals: 'Health' },
   // ready-made layouts: only what differs from the one above. [side, x, y, size]
   PRE: {
-    2: {}, 3: { fire2: ['L', 98, 366, 1.4], emote: ['L', 214, 424, 1], aim: ['R', 84, 322, 1.15], wall: ['R', 350, 140, 1.12], eye: ['R', 178, 330, 1] },
-    4: { fire2: ['L', 98, 366, 1.5], emote: ['L', 214, 424, 1], wall: ['L', 330, 262, 1.05], aim: ['R', 82, 412, 1.25], jump: ['R', 80, 300, 1.1], crouch: ['R', 80, 190, 1.1], prone: ['R', 78, 84, 1], fire: ['R', 220, 176, 1.05], reload: ['R', 190, 52, 1], eye: ['R', 188, 372, 1], skill: ['R', 210, 288, .95], bomb: ['R', 346, 150, 1.05], kind: ['R', 424, 150, 1] },
+    2: {}, 3: { fire2: ['L', 392, 398, 1.4], aim: ['R', 176, 300, 1.2], wall: ['L', 424, 272, 1] },
+    4: { fire2: ['L', 392, 398, 1.5], wall: ['L', 424, 266, 1], aim: ['R', 72, 372, 1.3], jump: ['R', 74, 256, 1.1], crouch: ['R', 74, 144, 1.15], prone: ['R', 74, 48, 1.1], reload: ['R', 160, 50, 1], skill: ['R', 190, 300, 1] },
   },
   OFF: ['fire2', 'eye', 'emote', 'kind'], // may be hidden
   get M() { const S = Save.d; return S.huds[S.hud] || (S.huds[S.hud] = {}); },
@@ -42,9 +42,9 @@ const Thumbs = {
   // something to see in every part of the display, also when no match is running
   demo() {
     const has = n => $('#' + n).children.length || !this.fill.push(n); this.fill = []; for (const n in this.H) { const e = $('#' + n); e.classList.add('mv'); e.dataset.name = this.H[n]; }
-    if (!has('guns')) $('#guns').innerHTML = [['baaj', 30], ['dhol', 5]].map(([g, n], i) => `<div class="${i ? '' : 'on'}" style="--c:#4f9fd6">${Models.pic(g)}<span>${GUNS[g].name}</span><b>${n}</b></div>`).join(''); if (!has('quick')) $('#quick').innerHTML = ['med', 'band', 'cha'].map(i => `<div>${Models.pic(i)}<b>2</b></div>`).join('');
-    if (!has('squad')) $('#squad').innerHTML = BOT_NAMES.slice(0, 3).map(n => `<div>${n}<div class="bar"><i style="width:80%"></i></div></div>`).join(''); if (!has('feed')) $('#feed').innerHTML = [0, 1].map(i => `<div>${BOT_NAMES[i + 4]}<i>${Models.pic('baaj')}</i>${BOT_NAMES[i + 7]}</div>`).join('');
-    const c = $('#mini canvas').getContext('2d'); if (!this.g.playing) c.drawImage(this.g.ui.map, 300, 300, 200, 200, 0, 0, 200, 200); $('#h-hp').style.width = '100%'; $('#h-en').style.width = '70%';
+    if (!has('guns')) $('#guns').innerHTML = [['baaj', 'Digit1', '30<small>/90</small>'], ['dhol', 'Digit2', '25'], ['tuntuni', 'Digit3', '60'], ['dao', 'KeyX', '']].map(([id, key, n], i) => UI.box({ id, key, on: !i, i }).replace('></b><s><i>', `>${n}</b><s><i style="width:80%">`)).join(''); if (!has('quick')) $('#quick').innerHTML = ['med', 'band', 'cha'].map(i => `<div>${IC.get(i)}<b>2</b></div>`).join('');
+    if (!has('squad')) $('#squad').innerHTML = BOT_NAMES.slice(0, 4).map((n, i) => `<div><em style="--c:${SQUAD_COL[i]}">${i + 1}</em>${n}<div class="bar"><i style="width:80%"></i></div></div>`).join(''); if (!has('feed')) $('#feed').innerHTML = [0, 1].map(i => `<div>${BOT_NAMES[i + 4]}<i>${Models.pic('baaj')}</i>${BOT_NAMES[i + 7]}</div>`).join('');
+    const c = $('#mini canvas').getContext('2d'); if (!this.g.playing) c.drawImage(this.g.ui.map, 300, 300, 200, 200, 0, 0, 320, 320); $('#h-hp').style.width = '100%'; $('#h-en').style.width = '70%';
   },
   panel() {
     const E = document.createElement('div'); E.id = 'edit'; E.innerHTML = `<div><span class="set" data-r="slot">${[0, 1, 2].map(i => `<button data-slot="${i}">Layout ${i + 1}</button>`).join('')}</span><span class="set"><button data-v="foot">On foot</button><button data-v="drive">Driving</button></span><button data-x="side" title="Move this bar" aria-label="Move this bar"><i></i></button></div><div class="none"><p>Touch a button and drag it to its new place.</p><span class="set">${[2, 3, 4].map(n => `<button data-pre="${n}">${n} fingers</button>`).join('')}</span></div><div class="one"><p></p><label>Size <input data-i="k" type="range" min=".5" max="1.9" step=".05"></label><label>Strength <input data-i="o" type="range" min=".15" max="1" step=".05"></label></div><div class="one"><span class="set nudge">${[['L', -1, 0], ['U', 0, -1], ['D', 0, 1], ['R', 1, 0]].map(([d, x, y]) => `<button data-d="${x},${y}" class="${d}" aria-label="Move a little"><i></i></button>`).join('')}</span><button data-x="hide">Hide</button><button data-x="one">Default place</button></div><div><button data-x="reset">Default layout</button><button data-x="cancel">Cancel</button><button data-x="done" class="main">Save</button></div>`; $('#ui').append(E);
@@ -54,7 +54,7 @@ const Thumbs = {
     for (const i of E.querySelectorAll('input')) i.oninput = () => { if (!this.sel) return; const m = this.mine(this.sel), h = this.H[this.sel]; m[i.dataset.i === 'k' ? h ? 2 : 3 : h ? 3 : 4] = +i.value; this.place(); }; return E;
   },
   // which buttons the editor shows
-  look() { const v = this.view, S = Save.d; this.el.className = v; for (const n in this.B) { const w = this.B[n][2]; this.b[n].hidden = !(w === '*' || w.split(' ').includes(v)); } this.b.skill.classList.remove('off'); this.b.skill.lastChild.textContent = 'Skill'; this.b.kind.innerHTML = '<i>' + Models.pic('smoke') + '2</i><i>' + Models.pic('flash') + '2</i>'; for (const b of $('#edit').querySelectorAll('[data-slot],[data-v]')) b.classList.toggle('on', b.dataset.v ? b.dataset.v === v : +b.dataset.slot === S.hud); this.place(); },
+  look() { const v = this.view, S = Save.d; this.el.className = v; for (const n in this.B) { const w = this.B[n][2]; this.b[n].hidden = !(w === '*' || w.split(' ').includes(v)); } this.b.skill.classList.remove('off'); this.b.skill.lastChild.textContent = 'Skill'; this.b.kind.innerHTML = '<i>' + IC.get('smoke') + '2</i><i>' + IC.get('flash') + '2</i>'; for (const b of $('#edit').querySelectorAll('[data-slot],[data-v]')) b.classList.toggle('on', b.dataset.v ? b.dataset.v === v : +b.dataset.slot === S.hud); this.place(); },
   mine(n) { const D = this.L[n], M = this.M; return this.H[n] ? M['h_' + n] || (M['h_' + n] = [0, 0, 1, 0]) : M[n] || (M[n] = [D[0], D[1], D[2], 1]); },
   pickB(n) {
     this.sel = n; const E = $('#edit'), h = this.H[n], m = n && (h ? this.M['h_' + n] || [0, 0, 1, 0] : this.M[n] || [0, 0, 0, 1]); for (const k in this.b) this.b[k].classList.toggle('sel', k === n); for (const k in this.H) $('#' + k).classList.toggle('sel', k === n); this.st.classList.toggle('sel', n === 'stick'); E.classList.toggle('pick', !!n); if (!n) return;
@@ -69,7 +69,7 @@ const Thumbs = {
   shift(t, e) { const [x, y] = this.g.xy(e); this.put(t.ed, x - t.dx, y - t.dy); },
   init(game) {
     this.g = game; const P = this.el = document.createElement('div'); P.id = 'pad'; P.hidden = true; $('#hud').before(P);
-    P.innerHTML = `<div id="stick"><i></i><u>${this.pic('run')}</u></div>` + Object.entries(this.B).map(([n, [k, t]]) => `<button data-b="${n}" data-k="${k}" aria-label="${t}">${n === 'wall' || n === 'bomb' ? `${Models.pic(n === 'wall' ? 'wall' : 'nade')}<b></b>` : n === 'kind' ? '' : n === 'skill' ? '<s></s><span></span>' : this.pic(n)}</button>`).join('');
+    P.innerHTML = `<div id="stick"><i></i><u>${this.pic('run')}</u></div>` + Object.entries(this.B).map(([n, [k, t]]) => `<button data-b="${n}" data-k="${k}" aria-label="${t}">${n === 'wall' || n === 'bomb' ? `${this.pic(n)}<b></b>` : n === 'kind' ? '' : n === 'skill' ? '<s></s><span></span>' : this.pic(n)}</button>`).join('');
     this.b = Object.fromEntries([...P.querySelectorAll('button')].map(b => [b.dataset.b, b])); this.st = $('#stick'); this.c = {};
     const turn = document.createElement('div'); turn.id = 'turn'; turn.innerHTML = '<svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="17" rx="1.500"/><path d="M20 13a8 8 0 0 1-8 9M9.500 20l2.500 2-2 2.500"/></svg><span>Turn your phone sideways</span>'; document.body.append(turn);
     addEventListener('touchstart', () => { Sound.init(); if (!this.on && !document.pointerLockElement && Save.d.set.thumbs !== 'off') this.set(true); }, { capture: true, passive: true }); addEventListener('touchend', () => Sound.init(), { capture: true, passive: true });
@@ -79,7 +79,7 @@ const Thumbs = {
     this.small = this.phone(); this.set(Save.d.set.thumbs === 'on' || Save.d.set.thumbs === 'auto' && this.small);
   },
   phone() { return navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); },
-  pic(n) { return n === 'wall' ? Models.pic('wall') : n === 'bomb' ? Models.pic('nade') : `<img class="ic" src="${Load.D.icons.hud[n === 'fire2' ? 'fire' : n] || ''}" alt="" draggable="false">`; },
+  pic(n) { return n === 'kind' || n === 'skill' ? IC.get(n === 'kind' ? 'smoke' : 'flash') : IC.get({ fire2: 'fire', bomb: 'nade', pause: 'gear' }[n] || n); },
   set(on) {
     this.on = on; document.body.classList.toggle('touch', on); const G = this.g; G.resize(); this.clear(); if (G.ui) { G.ui.c = { ...G.ui.c, hg: null, '#prompt': null, '#quick': null, '#near': null }; G.ui.words(); }
   },
@@ -120,8 +120,8 @@ const Thumbs = {
   slowly() {
     if (this.ed) return; const G = this.g, p = G.player, me = G.view === p, v = p.veh, m = !p.alive || !me ? 'dead' : v ? p.seat ? 'seat' : v.D.horse ? 'horse' : 'drive' : p.fit || p.state === 'climb' ? 'foot' : p.state === 'knocked' ? 'down' : 'air', set = (k, v, f) => { if (this.c[k] !== v) { this.c[k] = v; f(v); } }; this.el.hidden = !this.on || !G.playing;
     set('m', m + (v ? v.D.seats.length : ''), () => { this.el.className = m; if (m === 'dead' || m === 'air') G.mouse.l = G.mouse.r = false; for (const n in this.B) { const w = this.B[n][2]; this.b[n].hidden = !(w === '*' || w.split(' ').includes(m)) || n === 'seat' && v.D.seats.length < 2 || !!(this.M[n] && this.M[n][5]); } }); if (m === 'dead') return;
-    const tog = (n, on) => set('t' + n, on, q => this.b[n].classList.toggle('on', q)); tog('aim', G.mouse.r); tog('crouch', p.crouch); tog('prone', p.prone); this.st.classList.toggle('run', !!G.cruise); set('w', p.inv.wall, n => { this.b.wall.lastChild.textContent = n; this.b.wall.classList.toggle('no', !n); });
-    set('b', p.bomb + p.inv[p.bomb], () => { this.b.bomb.innerHTML = Models.pic(p.bomb) + `<b>${p.inv[p.bomb]}</b>`; this.b.bomb.classList.toggle('no', !BOMBS.some(b => p.inv[b])); }); set('k', BOMBS.map(b => p.inv[b]).join() + p.bomb, () => { this.b.kind.innerHTML = BOMBS.filter(b => b !== p.bomb).map(b => `<i class="${p.inv[b] ? '' : 'no'}">${Models.pic(b)}${p.inv[b]}</i>`).join(''); });
+    const tog = (n, on) => set('t' + n, on, q => this.b[n].classList.toggle('on', q)); tog('aim', G.mouse.r); tog('crouch', p.crouch); tog('prone', p.prone); tog('run', !!G.cruise); this.st.classList.toggle('run', !!G.cruise); set('w', p.inv.wall, n => { this.b.wall.lastChild.textContent = n; this.b.wall.classList.toggle('no', !n); });
+    set('b', p.bomb + p.inv[p.bomb], () => { this.b.bomb.innerHTML = IC.get(p.bomb) + `<b>${p.inv[p.bomb]}</b>`; this.b.bomb.classList.toggle('no', !BOMBS.some(b => p.inv[b])); }); set('k', BOMBS.map(b => p.inv[b]).join() + p.bomb, () => { this.b.kind.innerHTML = BOMBS.filter(b => b !== p.bomb).map(b => `<i class="${p.inv[b] ? '' : 'no'}">${IC.get(b)}${p.inv[b]}</i>`).join(''); });
     const o = OPERATORS[p.op], act = o.kind === 'active'; set('s', act ? o.skill + Math.ceil(p.skillCd) : '', () => { const b = this.b.skill; b.classList.toggle('off', !act); b.style.backgroundImage = act ? `linear-gradient(rgba(10,16,14,.05) 45%,rgba(10,16,14,.8)),url(${G.ui.face[p.op]})` : ''; b.firstChild.style.height = act ? p.skillCd / o.cd * 100 + '%' : 0; b.lastChild.textContent = p.skillCd > 0 ? Math.ceil(p.skillCd) : o.skill; });
   }
 };

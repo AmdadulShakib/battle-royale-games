@@ -77,6 +77,8 @@ const MODES = { auto: 'Auto', burst: 'Burst', semi: 'Single' };
 const KNIFE = 3; // weapon slots: 0 and 1 long guns, 2 pistol, 3 dao
 const HEAD_MULT = { Pistol: 2, SMG: 1.9, Assault: 2, LMG: 1.9, Shotgun: 1.4, Marksman: 2.2, Sniper: 2.6 };
 const MELEE = { name: 'Machete', dmg: 60, rate: .62, range: 2.3 };
+// paint for the guns: name, price, rarity. The patterns are in worn.js; the first one is the plain gun
+const SKINS = [['Factory', 0, 0], ['River Camo', 150, 1], ['Nokshi', 250, 2], ['Tiger', 400, 3], ['Rickshaw Art', 500, 3], ['Night Sky', 650, 4], ['Royal Gold', 800, 4]];
 const RARITY = ['#b9c0bb', '#7fc08a', '#5aa9d6', '#b588e0', '#f2b134'];
 
 // Attachments. rv, rh, hip, at, rel, mag, sway, noise multiply the gun's own numbers. cls = only for these classes, not = never for these.
@@ -124,7 +126,7 @@ const VEHICLES = {
     seats: [{ p: [0, .8, -.28], f: [[-.22, .56, -.78], [.22, .56, -.78]], g: [[-.3, 1.06, -.71], [.3, 1.06, -.71]] }, { p: [.3, .82, .64], f: [[.22, .56, .2], [.4, .56, .2]] }, { p: [-.3, .82, .64], f: [[-.4, .56, .2], [-.22, .56, .2]] }] },
   bike: { name: 'Motorbike', hp: 420, top: 24.5, acc: 11, brk: 17, off: .85, grip: 9, hold: 15, steer: .5, wb: 1.53, tw: 0, hx: .4, hz: 1.15, hy: 1.05, by: .85, r: .4, c: [-.7, .05, .75], mass: .5, ram: .65, open: true, loud: .85, pitch: 104, cam: [4.7, 1.65], aim: 2.05, paint: ['#93382b', '#34373a', '#3f647e', '#b98a34'],
     seats: [{ p: [0, .88, .2], f: [[-.27, .36, -.16], [.27, .36, -.16]], g: [[-.47, 1.02, -.17], [.47, 1.02, -.17]], lean: .06, wide: .8 }, { p: [0, .92, .56], f: [[-.3, .42, .3], [.3, .42, .3]], lean: .04, wide: 1 }] },
-  horse: { name: 'Horse', hp: 420, top: 13, acc: 8, brk: 13, off: .96, grip: 16, hold: 20, steer: .5, wb: 1.1, tw: 0, hx: .34, hz: 1.15, hy: 1.35, by: 1.3, r: .42, c: [-.8, 0, .62], mass: .6, ram: .55, open: true, horse: true, loud: 0, pitch: 0, cam: [5.2, 2.2], aim: 2.6, paint: [[.9, .82, .76, .16, .13, .12], [.34, .3, .29, .1, .09, .09], [.95, .95, .95, .55, .55, .55, 1], [1.02, .92, .8, .95, .92, .85]],
+  horse: { name: 'Horse', hp: 420, top: 13, acc: 8, brk: 13, off: .96, grip: 16, hold: 20, steer: .5, wb: 1.1, tw: 0, hx: .34, hz: 1.15, hy: 1.35, by: 1.3, r: .42, c: [-.8, 0, .62], mass: .6, ram: .55, open: true, horse: true, loud: 0, pitch: 0, cam: [5.2, 2.2], aim: 2.6, paint: [[.4, .17, .085, .07, .045, .035, 1], [.62, .33, .15, .5, .3, .15, 1], [.075, .066, .064, .035, .032, .032, 1], [.95, .95, .95, .55, .55, .55, 1], [1.02, .92, .8, .95, .92, .85]],
     seats: [{ p: [0, 1.66, .06], f: [[-.37, .965, -.03], [.37, .965, -.03]], g: [[-.07, 1.66, -.4], [.07, 1.66, -.4]], lean: .12, wide: 1.3 }] },
 };
 

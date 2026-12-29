@@ -33,7 +33,12 @@ Niyom: ek bar e ek step. Protita step shesh e game khule khela jabe, tarpor pore
 | 24 | Asol gari | Jeep, off-roader, motorbike ar CNG notun kore, bhitor shoho (seat, steering, chaka, ayna). Bike er handle er shathe haat ghore | **Shesh** |
 | 25 | Asol ghora | Asol ghorar shorir, keshor, lej, jin, lagam. Hata, dulki ar gallop, mati te paa pichlay na | **Shesh** |
 | 26 | Phone er screen blink + test | Screen off/on howar moto jholkani bondho. PC ar phone e shob test | **Shesh** |
+| 27 | Notun lobby | Free Fire er moto shajano, poriskar: nodir pare rajbari, bam e menu, niche dock, mode card ar boro START. Victory screen o ei jaygay | **Shesh** |
 | 27 | Notun naam: RONOJOY | Naam shob jaygay bodlano (loading, start page, lobby, biman, potaka), chhoto logo bam kone, start button niche majhkhane, notun HD poster | **Shesh** |
+| 28 | Armory ar Vault | Gun, fashion, character, emote page notun shaje: bame class, card list, majhkhane boro 3D, niche strip. 6 ta gun skin coin diye kena jay, match-eo dekha jay | **Shesh** |
+| 29 | Pet | 8 ta nijer design er pet (lom, chokh, jama shoho), 3 ta kore skin ar action, level 1-4, skill, naam bodlano, lobby, match ar victory te squad er sobar pashe pet, Hide pet in match | **Shesh** |
+| 30 | Match screen | Map bam kone (niche zone time), team list, gun box dan kone, alive/kill, compass e degree, shada icon er button, Auto run button, akash theke jaygar nam, team er number ar durotto, notun ghorar rong | **Shesh** |
+| 31 | Jitar screen | Holud Victory banner, badge, team er score table (kill, assist, damage, revive, survived), jaygar nam shudhu map er niche | **Shesh** |
 
 ## Kothay ki ache
 

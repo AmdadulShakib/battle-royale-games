@@ -183,8 +183,10 @@ Object.assign(Models, {
   },
   // metal and roughness come from the vertices, so one material does steel, wood and plastic
   metal() {
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1.05 }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 mr; varying vec3 vMr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMr = mr;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMr;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(vMr.y,1.,clamp(wR,0.,1.));').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vMr.x*(1.-clamp(wR,0.,.8));'); }; return Worn.gun(m);
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1.05 }); m.sk = { value: 0 }; m.onBeforeCompile = s => { s.uniforms.uK = m.sk; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 mr; varying vec3 vMr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMr = mr;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMr;' + Worn.SKIN).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(vMr.y,1.,clamp(wR,0.,1.));').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vMr.x*(1.-clamp(wR,0.,.8))*(1.-.75*sK);'); }; return Worn.gun(m);
   },
+  // the material of painted gun number n; they all share one program
+  skin(n) { const S = this.skm || (this.skm = {}); if (!n) return this.gunMat; if (!S[n]) { S[n] = this.metal(); S[n].sk.value = n; } return S[n]; },
   // The same material for the gun held up to the eye: squeezed to the front of the depth range so that it never cuts into walls
   near() { const m = this.metal(), f = m.onBeforeCompile; m.customProgramCacheKey = () => 'near gun'; m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = gl_Position.z * .02 - gl_Position.w * .98;'); }; return m; },
   // Picture on a clear background, seen from the right: [geometry, material] -> data address
@@ -197,9 +199,9 @@ Object.assign(Models, {
   },
   // Small pictures for the menus: a gun id with attachments, or any item name. Each becomes a style rule; the result is its markup.
   pics: new Map(),
-  pic(id, att) {
-    let key = id; if (att) for (const s in SLOTS) if (att[s]) key += '|' + att[s]; let p = this.pics.get(key); if (p) return p; const G = this.game, R = G.renderer, au = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; const gun = GUNS[id] || id === 'dao', env = G.scene.environment;
-    p = Load.D.icons.pic[key] || (gun ? this.photo(R, this.gun(id, att).geo, this.gunMat, 264, 88, { env }) : this.photo(R, this.items[id], this.matOf(id), 72, 72, { env, turn: ATTACH[id] ? .35 : -.7, up: 1.6, dim: ATTACH[id] ? 0 : .46 })); R.shadowMap.autoUpdate = au; const n = this.pics.size, sh = this.sheet || (this.sheet = document.head.appendChild(document.createElement('style')).sheet); sh.insertRule(`.pic${n}{background-image:url(${p})}`, sh.cssRules.length); p = `<i class="pic ${gun ? 'wide ' : ''}pic${n}"></i>`; this.pics.set(key, p); return p;
+  pic(id, att, skin) {
+    let key = id; if (att) for (const s in SLOTS) if (att[s]) key += '|' + att[s]; if (skin) key += '#' + skin; let p = this.pics.get(key); if (p) return p; const G = this.game, R = G.renderer, au = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; const gun = GUNS[id] || id === 'dao', env = G.scene.environment;
+    p = Load.D.icons.pic[key] || (gun ? this.photo(R, this.gun(id, att).geo, this.skin(skin), 264, 88, { env }) : this.photo(R, this.items[id], this.matOf(id), 72, 72, { env, turn: ATTACH[id] ? .35 : -.7, up: 1.6, dim: ATTACH[id] ? 0 : .46 })); R.shadowMap.autoUpdate = au; const n = this.pics.size, sh = this.sheet || (this.sheet = document.head.appendChild(document.createElement('style')).sheet); sh.insertRule(`.pic${n}{background-image:url(${p})}`, sh.cssRules.length); p = `<i class="pic ${gun ? 'wide ' : ''}pic${n}"></i>`; this.pics.set(key, p); return p;
   },
   // attachments lying on the ground or in the bag
   bits() {

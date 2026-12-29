@@ -7,9 +7,11 @@
 <meta name="theme-color" content="#0c1a18">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c1a18'/%3E%3Cpath d='M9 23v-8l2-4 2 4v8zM14 23V11l2-5 2 5v12zM19 23v-8l2-4 2 4v8z' fill='%23f2b134'/%3E%3C/svg%3E">
 <title>RONOJOY</title>
-<link rel="preload" as="image" href="img/banner1.webp?v=27" fetchpriority="high">
-<link rel="stylesheet" href="css/fonts.css?v=27">
-<link rel="stylesheet" href="css/style.css?v=27">
+<link rel="preload" as="image" href="img/banner1.webp?v=33" fetchpriority="high">
+<link rel="stylesheet" href="css/fonts.css?v=33">
+<link rel="stylesheet" href="css/style.css?v=33">
+<link rel="stylesheet" href="css/menu.css?v=33">
+<link rel="stylesheet" href="css/hud.css?v=33">
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -18,43 +20,45 @@
 <div id="scope"><svg viewBox="-100 -100 200 200"></svg><span id="s-z"></span><div class="bar"><i id="s-air"></i></div></div>
 
 <div id="loading">
-  <div class="art"><b class="on" style="background-image:url(img/banner1.webp?v=27)"></b><b></b><b></b></div><i class="shade"></i><div class="embers"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="art"><b class="on" style="background-image:url(img/banner1.webp?v=33)"></b><b></b><b></b></div><i class="shade"></i><div class="embers"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="logo"><div class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="1.500" stroke-dasharray="3 4"/><g fill="currentColor"><path d="M31 70V46q0-10 5-16 5 6 5 16v24z"/><path d="M45 70V38q0-10 5-17 5 7 5 17v32z"/><path d="M59 70V46q0-10 5-16 5 6 5 16v24z"/><path d="M29 73h42v4H29z"/></g></svg></div><div><h1>RONO<span>JOY</span></h1><h2>Last squad standing</h2></div></div>
   <div class="foot"><p class="tip"><b>Tip</b><span></span></p><div class="load"><i></i></div><p class="row"><span class="what">Loading</span><b class="pc">0%</b></p></div>
 </div>
-<script src="js/load.js?v=27"></script>
+<script src="js/load.js?v=33"></script>
 
 <div id="ui">
 <div id="gate" hidden><div class="logo"><div class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="1.500" stroke-dasharray="3 4"/><g fill="currentColor"><path d="M31 70V46q0-10 5-16 5 6 5 16v24z"/><path d="M45 70V38q0-10 5-17 5 7 5 17v32z"/><path d="M59 70V46q0-10 5-16 5 6 5 16v24z"/><path d="M29 73h42v4H29z"/></g></svg></div><div><h1>RONO<span>JOY</span></h1><h2>Last squad standing</h2></div></div><div class="go"><b></b><p>48 soldiers land on Kalchor island. One squad flies home.</p></div></div>
 <main id="lobby" hidden>
   <header>
     <button id="me" data-tab="profile" title="Profile"><img id="l-face" alt=""><span><b id="l-name"></b><i class="bar"><i id="l-xp"></i></i><small id="l-rank"></small></span><em id="l-lvl"></em></button>
+    <div class="purse"><span id="l-coins"></span></div>
     <div class="brand"><div class="mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="1.500" stroke-dasharray="3 4"/><g fill="currentColor"><path d="M31 70V46q0-10 5-16 5 6 5 16v24z"/><path d="M45 70V38q0-10 5-17 5 7 5 17v32z"/><path d="M59 70V46q0-10 5-16 5 6 5 16v24z"/><path d="M29 73h42v4H29z"/></g></svg></div><strong>RONO<span>JOY</span></strong></div>
-    <div class="tools"><div class="purse"><span id="l-coins"></span></div><button id="l-full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button data-tab="settings" title="Settings" aria-label="Settings"><img class="ic" data-ic="gear" alt=""></button></div>
+    <div id="l-title"><b></b><button data-tab="play" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg></button></div>
+    <div class="tools"><button id="l-full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button data-tab="settings" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M10.16 5.35L10.38 2.54L13.62 2.54L13.84 5.35L15.4 6L17.54 4.16L19.84 6.46L18 8.6L18.65 10.16L21.46 10.38L21.46 13.62L18.65 13.84L18 15.4L19.84 17.54L17.54 19.84L15.4 18L13.84 18.65L13.62 21.46L10.38 21.46L10.16 18.65L8.6 18L6.46 19.84L4.16 17.54L6 15.4L5.35 13.84L2.54 13.62L2.54 10.38L5.35 10.16L6 8.6L4.16 6.46L6.46 4.16L8.6 6z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   </header>
   <nav>
-    <button data-tab="play" class="on"><img class="ic" data-ic="battle" alt=""><span>Battle</span></button>
-    <button data-tab="ops"><img class="ic" data-ic="people" alt=""><span>Characters</span></button>
-    <button data-tab="style"><img class="ic" data-ic="shirt" alt=""><span>Fashion</span></button>
-    <button data-tab="arms"><img class="ic" data-ic="arms" alt=""><span>Weapons</span></button>
-    <button data-tab="emotes"><img class="ic" data-ic="dance" alt=""><span>Emotes</span></button>
-    <button data-tab="profile"><img class="ic" data-ic="cup" alt=""><span>Profile</span></button>
+    <button data-tab="play" title="Lobby" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M6 9v11h4.500v-6h3v6H18V9"/></svg><span>Lobby</span></button>
+    <button data-tab="ops" title="Characters"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.600"/><path d="M2.500 20c.3-4.600 2.900-7 6.500-7s6.200 2.400 6.500 7M15.500 4.700a3.500 3.500 0 0 1 0 6.600M18 13.600c2.200 1 3.400 3.200 3.500 6.400"/></svg><span>Characters</span></button>
+    <button data-tab="style" title="Fashion"><svg viewBox="0 0 24 24"><path d="M8.500 3.500 3 6.500l1.800 4.600L7.500 10v10.500h9V10l2.700 1.100L21 6.500l-5.500-3c-.7 1.700-1.900 2.500-3.500 2.500s-2.800-.8-3.500-2.500z"/></svg><span>Fashion</span></button>
+    <button data-tab="pets" title="Pets"><svg viewBox="0 0 24 24"><path d="M12 11.500c-3 0-5.500 3.200-5.500 5.900 0 1.800 1.300 2.700 2.800 2.700 1.100 0 1.800-.5 2.700-.5s1.600.5 2.700.5c1.500 0 2.800-.9 2.800-2.700 0-2.700-2.500-5.900-5.500-5.900z"/><ellipse cx="5" cy="10.600" rx="1.700" ry="2.200"/><ellipse cx="9.300" cy="6.300" rx="1.700" ry="2.400"/><ellipse cx="14.700" cy="6.300" rx="1.700" ry="2.400"/><ellipse cx="19" cy="10.600" rx="1.700" ry="2.200"/></svg><span>Pets</span></button>
+    <button data-tab="arms" title="Weapons"><svg viewBox="0 0 24 24"><path d="M1 10.500h3l1.500-1.300h8.200V8h2v1.200H23v1.900h-6.200v1.300h-3.300l1.300 5h-2.700l-1.400-5H9.200l-1 3.200H6l.8-3.200H5L1 15z" fill="currentColor" stroke-width=".6"/></svg><span>Weapons</span></button>
+    <button data-tab="emotes" title="Emotes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.500 13.500c1 2.300 2.600 3.400 4.500 3.400s3.500-1.100 4.500-3.400zM8.500 8.500v1.500M15.500 8.500v1.500"/></svg><span>Emotes</span></button>
+    <button data-tab="profile" title="Profile"><svg viewBox="0 0 24 24"><path d="M7 3.500h10v6a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.200 5.300 3.800 5.500M17 5.500h3.500c0 3.500-1.200 5.300-3.800 5.500M12 14.500V18M8 20.500h8L15 18H9z"/></svg><span>Profile</span></button>
   </nav>
   <div id="plates"></div>
   <section id="tab-play" class="tab">
-    <div class="who"><small>Your character</small><h2 id="p-name"></h2><p id="p-skill"></p><p id="p-perks"></p><button id="p-change">Change</button></div>
-    <div id="l-emo"></div>
+    <div id="dock"><button data-tab="arms"><svg viewBox="0 0 24 24"><path d="M1 10.500h3l1.500-1.300h8.200V8h2v1.200H23v1.900h-6.200v1.300h-3.300l1.300 5h-2.700l-1.400-5H9.200l-1 3.200H6l.8-3.200H5L1 15z" fill="currentColor" stroke-width=".6"/></svg><span>Weapons</span></button><button data-tab="emotes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.500 13.500c1 2.300 2.600 3.400 4.500 3.400s3.500-1.100 4.500-3.400zM8.500 8.500v1.500M15.500 8.500v1.500"/></svg><span>Emotes</span></button><button id="l-keys"><svg viewBox="0 0 24 24"><path d="M7 7h10c3 0 4.500 3 4.500 7 0 2.500-.9 4-2.400 4-2 0-2.600-3-4.600-3h-5c-2 0-2.600 3-4.600 3-1.500 0-2.400-1.500-2.400-4 0-4 1.500-7 4.500-7zM8 9.700v3.600M6.200 11.500h3.600M15.200 12.800h.1M17.500 10.300h.1"/></svg><span>Controls</span></button></div>
     <div class="start">
-      <div class="where"><canvas id="l-map" width="340" height="150"></canvas><b>Kalchor<small>Battle royale</small></b></div>
-      <div class="modes" role="group" aria-label="Mode"><button data-mode="squad">Squad<small></small></button><button data-mode="solo">Solo<small></small></button></div>
-      <button id="go"><b>Start</b><small></small></button>
+      <div id="pick" hidden><div class="modes" role="group" aria-label="Mode"><button data-mode="squad">Squad<small></small></button><button data-mode="solo">Solo<small></small></button></div><p class="note"></p></div>
+      <button id="mode" title="Change mode"><canvas id="l-map" width="340" height="80"></canvas><span><b>Battle royale</b><small></small></span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.600"/><path d="M2.500 20c.3-4.600 2.900-7 6.500-7s6.200 2.400 6.500 7M15.500 4.700a3.500 3.500 0 0 1 0 6.600M18 13.600c2.200 1 3.400 3.200 3.500 6.400"/></svg></button>
+      <button id="go"><b>Start</b></button>
       <div id="matching"><p><span>Finding soldiers</span><b id="m-time">0:00</b></p><div class="bar"><i id="m-bar"></i></div><p><b id="m-count"></b><button id="m-cancel">Cancel</button></p></div>
-      <p class="note"></p>
     </div>
   </section>
   <section id="tab-ops" class="tab" hidden><div id="op-list"></div><div id="op-info"></div></section>
-  <section id="tab-style" class="tab" hidden><div id="wd-slots"></div><div id="wd"><div id="wd-name"></div><div id="wd-grid"></div><div id="wd-dye"></div><div id="wd-end"></div></div></section>
-  <section id="tab-arms" class="tab" hidden><div id="arm-list"></div><div id="arm-info"></div></section>
+  <section id="tab-style" class="tab" hidden><div id="wd-slots"></div><div id="wd-name"></div><div id="wd-grid"></div><div id="wd-dye"></div><div id="wd-end" class="act"></div></section>
+  <section id="tab-pets" class="tab" hidden><div id="pet-list"></div><label id="pet-hide"><input type="checkbox"><i></i>Hide pet in match</label><div id="pet-info"></div></section>
+  <section id="tab-arms" class="tab" hidden><div id="arm-cls"></div><div id="arm-list"></div><div id="arm-info"></div></section>
   <section id="tab-emotes" class="tab" hidden><div id="em-list"></div><div id="em-slots"></div></section>
   <section id="tab-profile" class="tab" hidden><div id="profile" class="sheet"></div></section>
   <section id="tab-settings" class="tab" hidden><div class="sheet" id="settings"></div></section>
@@ -63,15 +67,15 @@
 <div id="card" hidden><canvas width="720" height="720"></canvas><div><h2>Kalchor</h2><p id="c-mode"></p><div id="c-team"></div><p id="c-tip"></p><div class="bar"><i></i></div></div></div>
 
 <div id="hud" hidden>
+  <div id="signs"></div>
   <div id="compass"><canvas width="520" height="40"></canvas></div>
   <div id="clock"></div>
-  <div id="mini"><canvas width="200" height="200"></canvas><span id="where"></span></div>
-  <div id="tally"><span><b id="h-alive">48</b> alive</span><span><b id="h-kills">0</b> kills</span></div>
+  <div id="mini"><canvas width="320" height="320"></canvas><p><i id="z-bar"></i><span id="where"></span><em id="z-t"></em></p></div>
+  <div id="tally"><span title="Alive"><b id="h-alive">48</b></span><span title="Kills"><b id="h-kills">0</b></span></div>
   <div id="feed"></div>
   <div id="squad"></div>
   <div id="alert"></div>
   <div id="count"></div>
-  <div id="place"><b></b><span></span></div>
   <div id="shout"><b></b><span></span></div>
   <div id="route" hidden><div><i></i><u></u></div><span id="r-say"></span></div>
   <div id="alt" hidden><div class="scale"><u></u><i></i></div><p><b id="a-m"></b><small>m</small></p><span id="a-v"></span></div>
@@ -81,7 +85,7 @@
   <div id="vitals">
     <div id="stance"><img data-ic="stand" alt=""><img data-ic="crouch" alt=""><img data-ic="prone" alt=""></div>
     <div class="gear" id="h-gear"></div>
-    <div class="hp"><i id="h-hp"></i><em id="h-hpn"></em></div><div class="en"><i id="h-en"></i></div>
+    <div class="hp"><i id="h-hp"></i></div><div class="en"><i id="h-en"></i></div>
   </div>
   <div id="quick"></div>
   <div id="guns"></div>
@@ -102,32 +106,34 @@
 <div id="result" hidden></div>
 </div>
 
-<script src="lib/three.bundle.js?v=27" onerror="lost(this)"></script>
-<script src="lib/motion.data.js?v=27" onerror="lost(this)"></script>
-<script src="js/config.js?v=27" onerror="lost(this)"></script>
-<script src="js/audio.js?v=27" onerror="lost(this)"></script>
-<script src="js/map.js?v=27" onerror="lost(this)"></script>
-<script src="js/worn.js?v=27" onerror="lost(this)"></script>
-<script src="js/world.js?v=27" onerror="lost(this)"></script>
-<script src="js/nature.js?v=27" onerror="lost(this)"></script>
-<script src="js/places.js?v=27" onerror="lost(this)"></script>
-<script src="lib/wear/index.js?v=27" onerror="lost(this)"></script>
-<script src="js/tailor.js?v=27" onerror="lost(this)"></script>
-<script src="js/wardrobe.js?v=27" onerror="lost(this)"></script>
-<script src="js/people.js?v=27" onerror="lost(this)"></script>
-<script src="js/rig.js?v=27" onerror="lost(this)"></script>
-<script src="js/emotes.js?v=27" onerror="lost(this)"></script>
-<script src="js/guns.js?v=27" onerror="lost(this)"></script>
-<script src="js/systems.js?v=27" onerror="lost(this)"></script>
-<script src="js/fight.js?v=27" onerror="lost(this)"></script>
-<script src="js/vehicles.js?v=27" onerror="lost(this)"></script>
-<script src="js/drop.js?v=27" onerror="lost(this)"></script>
-<script src="js/stage.js?v=27" onerror="lost(this)"></script>
-<script src="js/actor.js?v=27" onerror="lost(this)"></script>
-<script src="js/brain.js?v=27" onerror="lost(this)"></script>
-<script src="js/keys.js?v=27" onerror="lost(this)"></script>
-<script src="js/ui.js?v=27" onerror="lost(this)"></script>
-<script src="js/thumbs.js?v=27" onerror="lost(this)"></script>
-<script src="js/game.js?v=27" onerror="lost(this)"></script>
+<script src="lib/three.bundle.js?v=33" onerror="lost(this)"></script>
+<script src="lib/motion.data.js?v=33" onerror="lost(this)"></script>
+<script src="js/config.js?v=33" onerror="lost(this)"></script>
+<script src="js/audio.js?v=33" onerror="lost(this)"></script>
+<script src="js/map.js?v=33" onerror="lost(this)"></script>
+<script src="js/worn.js?v=33" onerror="lost(this)"></script>
+<script src="js/world.js?v=33" onerror="lost(this)"></script>
+<script src="js/nature.js?v=33" onerror="lost(this)"></script>
+<script src="js/places.js?v=33" onerror="lost(this)"></script>
+<script src="lib/wear/index.js?v=33" onerror="lost(this)"></script>
+<script src="js/tailor.js?v=33" onerror="lost(this)"></script>
+<script src="js/wardrobe.js?v=33" onerror="lost(this)"></script>
+<script src="js/people.js?v=33" onerror="lost(this)"></script>
+<script src="js/pets.js?v=33" onerror="lost(this)"></script>
+<script src="js/rig.js?v=33" onerror="lost(this)"></script>
+<script src="js/emotes.js?v=33" onerror="lost(this)"></script>
+<script src="js/guns.js?v=33" onerror="lost(this)"></script>
+<script src="js/systems.js?v=33" onerror="lost(this)"></script>
+<script src="js/fight.js?v=33" onerror="lost(this)"></script>
+<script src="js/vehicles.js?v=33" onerror="lost(this)"></script>
+<script src="js/drop.js?v=33" onerror="lost(this)"></script>
+<script src="js/stage.js?v=33" onerror="lost(this)"></script>
+<script src="js/actor.js?v=33" onerror="lost(this)"></script>
+<script src="js/brain.js?v=33" onerror="lost(this)"></script>
+<script src="js/icons.js?v=33" onerror="lost(this)"></script>
+<script src="js/keys.js?v=33" onerror="lost(this)"></script>
+<script src="js/ui.js?v=33" onerror="lost(this)"></script>
+<script src="js/thumbs.js?v=33" onerror="lost(this)"></script>
+<script src="js/game.js?v=33" onerror="lost(this)"></script>
 </body>
 </html>

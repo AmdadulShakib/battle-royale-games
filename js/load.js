@@ -3,7 +3,7 @@
 const Load = {
   v: document.currentScript.src.split('v=')[1] || '1', D: {}, P: {}, sum: 0, have: 0, work: 0, shown: 0, on: true,
   // kilobytes, only to know how far the download is
-  KB: { world: 5179, 'world.small': 1846, icons: 515, pic: 398, 'pic.small': 61, folk: 4300, 'folk.small': 2700 },
+  KB: { world: 5179, 'world.small': 1846, icons: 515, dusk: 222, pic: 398, 'pic.small': 61, folk: 4300, 'folk.small': 2700 },
   got(k, v) { this.D[k] = v; },
   // phones and weak computers take the pictures of half the size
   small: (() => { try { const s = JSON.parse(localStorage.getItem('sheshdol') || '{}'); if (s.set && s.set.q === 'low') return true; } catch (e) { } return navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); })(),
@@ -14,6 +14,7 @@ const Load = {
     }));
   },
   world() { const s = 'world' + (this.small ? '.small' : ''); return this.file(`lib/${this.small ? s : 'world.data'}.js`, this.KB[s]); },
+  dusk() { return this.file('lib/dusk.data.js', this.KB.dusk); },
   icons() { return this.file('lib/icons.data.js', this.KB.icons); },
 
   // ---- the bar. Downloads fill the first part, building the island the rest. Between two steps it creeps on by itself, also while the phone is too busy to draw.
@@ -27,7 +28,7 @@ const Load = {
     const T = ['The last squad alive wins. Stay close to your team.', 'Land away from the crowd and pick up a gun first, then fight.', 'A head shot does far more damage. Aim a little higher.', 'The storm closes in all the time. Look at the map and move early.', 'Put up a tin wall when somebody shoots at you in the open.', 'Crouch or lie down and your gun shakes much less.', 'A teammate on the ground can still be saved. Hold the button next to them.', 'Bags, vests and helmets come in three levels. Level 3 is the best.', touch ? 'Every button can be moved: Settings, then Customize buttons.' : 'Every key can be changed: Settings, then Keys.', 'A parachute opens by itself near the ground, but opening early carries you farther.', 'Smoke hides you while you heal or save a friend.'], pick = () => { tip.textContent = T.splice(Math.random() * T.length | 0, 1)[0] || tip.textContent; };
     // the posters: the first one at once, the others as soon as they are here
     let k = 0; const show = n => { A.forEach((a, i) => a.classList.toggle('on', i === n)); k = n; }, turn = () => { if (!this.on) return; for (let i = 1; i < A.length; i++) { const n = (k + i) % A.length; if (A[n].ok) { show(n); break; } } pick(); this.tt = setTimeout(turn, 5200); }; pick(); this.tt = setTimeout(turn, 5200); setTimeout(() => A.forEach((a, i) => { if (!i) return a.ok = true; const im = new Image(); im.onload = () => { a.style.backgroundImage = `url(${im.src})`; a.ok = true; }; im.src = `img/banner${i + 1}.webp?v=${this.v}`; }), 900);
-    this.KB3 = 1830; this.KB4 = this.KB['folk' + (this.small ? '.small' : '')]; this.sum = this.KB3 + this.KB4; this.bar(); this.world(); this.icons();
+    this.KB3 = 1830; this.KB4 = this.KB['folk' + (this.small ? '.small' : '')]; this.sum = this.KB3 + this.KB4; this.bar(); this.dusk().catch(() => { }); this.world(); this.icons();
   },
   // the plain scripts of the page are all here
   code() { this.have += this.KB3; this.KB3 = 0; this.bar(); },

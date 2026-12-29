@@ -39,6 +39,9 @@ Changed for this game: turned, resized, re-coloured, simplified, logos removed; 
   Horse ........ Lyndon Daniels (Realtime Rancher's pack); skeleton by ChadM. Saddle, bridle and gaits were made for this game.
   The auto rickshaw was made for this game.
 
+PETS (lib/pets/)
+  All eight pets, their coats, clothes and movement were made for this game.
+
 MOVEMENT (lib/motion.data.js)
   The data used in this project was obtained from mocap.cs.cmu.edu.
   The database was created with funding from NSF EIA-0196217.
